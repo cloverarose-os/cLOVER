@@ -2,7 +2,7 @@
 
 A 3D printed, belt driven linear reciprocating machine. A 20 x 20 V slot extrusion rides on six V wheels inside a printed head, a NEMA 23 stepper drives it through a GT2 belt loop, and an ESP32-S3 runs it from a web app on your phone or computer. Stroke, pace and lighting are set live; the machine homes itself on a hall sensor at power up and corrects for belt slip while it runs. It can also follow music or a funscript.
 
-Designed and built by Chloe Rose. Open hardware: hardware files and documentation are CC BY 4.0, firmware and app are MIT.
+Designed and built by Chloe Rose. Open hardware: hardware files and documentation are CC BY 4.0, firmware and app are MIT. If it is useful to you and you feel like it, you can chip in on Cash App at [$CrimsonInClover](https://cash.app/$CrimsonInClover). Paying nothing is fine.
 
 ## What it does
 

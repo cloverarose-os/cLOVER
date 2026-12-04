@@ -6,6 +6,8 @@ It can run on its own (you set depth and pace), follow the beat of music your ph
 
 Designed and built by Chloe Rose. Hardware files and documentation are CC BY 4.0; firmware and software are MIT. The details are in [docs/LICENSE.md](docs/LICENSE.md).
 
+It's free to build, change and share. If it's been useful and you'd like to chip in, Chloe's Cash App is [$CrimsonInClover](https://cash.app/$CrimsonInClover). Paying nothing is fine.
+
 > Read the safety section in [docs/README.md](docs/README.md#safety-read-this-first) before you power one on. It moves at over a metre a second, homes itself every time it boots, and runs from a mains power supply.
 
 ## The parts of the project
@@ -41,3 +43,9 @@ Without internet on that phone or computer, use **Update from a file** in the sa
 ## For the maintainer
 
 After copying new files in, run `python tools/publish.py`. It rewrites `version.json` from the files themselves: the firmware version from the sketch, the extension's from its manifest, and the app's from the newest APK. Commit and push. Machines that check after that are offered the update. A push that leaves `version.json` unchanged is never offered.
+
+## Supporting the project
+
+Cash App: [$CrimsonInClover](https://cash.app/$CrimsonInClover), or scan the code.
+
+<img src="docs/img/cashapp.png" alt="Cash App code for $CrimsonInClover" width="220">
