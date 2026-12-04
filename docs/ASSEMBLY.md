@@ -1,6 +1,6 @@
 # Assembly
 
-Order matters in a few places; this is the order that works. Photos of each step are in the project page gallery. Directions: "front" is the tool end, "rear" is the motor end, the "hole side" is the side of the head whose cover carries the side roller fork on the extrusion's drilled face.
+Order matters in a few places; this is the order that works. There are no photos, so each step says what goes where and why. Directions: "front" is the tool end, "rear" is the motor end, the "hole side" is the side of the head whose cover carries the side roller fork on the extrusion's drilled face.
 
 ## 1. Base frame
 
@@ -38,7 +38,7 @@ Extrusion preparation: the 422 mm extrusion needs an M5 tap in each end (usually
 9. **Rod in.** Slide the extrusion in through the front mouth, V faces up and down, clamp end first, until the clamp sits between the top forks. Loop the belt over the pulley and the idler with the teeth inward, bring both ends to the clamp jaw, press them onto the teeth and screw the cap on (6 x M3 x 12 and the M4 x 12 through the cap into the extrusion's tapped hole). The cap's raised pad squeezes the belt as the screws go down; if the cap will not close, you have one tooth too many under it.
 10. **Hall sensor stand.** Screw the stand to the rear enclosure floor from below (2 x M3 x 16) so its top pad sits under where the clamp stops at full retraction. Glue or zip tie the KY-003 board on the pad with the hall element bent up toward the magnet, about 2 to 3 mm below the clamp's underside. Fine position comes in step 7.
 11. **Covers.** Hole side first: rear cover, centre cover (it bridges the joint between the halves), front cover with its side roller. 20 M3 x 20 per side through the counterbores in the top plate, bottom plate and end walls. Then the plain side. The rear covers' inner lips guide the motor carriage; the motor must slide freely with the covers on.
-12. **Motor crown** pushes down over the motor onto the top plate; its ribs grip the motor body. The bevelled mouth is there to get it past the leads.
+12. **Motor crown** pushes down over the motor onto the top plate; its ribs grip the motor body. On the first build the motor leads made it a fight to get on, and the inside bottom edge had to be cut back by hand. The release crown has that bevel on all four sides of the mouth, so it slides past the leads. If yours still catches, shave the ribs a little rather than forcing it.
 13. **Tool head** on the front end: M5 x 20 into the end tap, with a dab of silicone in the counterbore first if you use suction cup attachments.
 
 ## 5. Head on the arm
