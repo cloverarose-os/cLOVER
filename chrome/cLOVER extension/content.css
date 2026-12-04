@@ -1,0 +1,15 @@
+#clover-duet-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(12,11,16,.92);color:#f3e9f0;border:1px solid #2a2030;border-radius:14px;font:13px/1 system-ui,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5);backdrop-filter:blur(6px);max-width:96vw;white-space:nowrap}
+#clover-duet-bar.cd-live{border-color:#c2187f;box-shadow:0 0 0 1px #c2187f44,0 8px 30px rgba(0,0,0,.5)}
+#clover-duet-bar .cd-logo{font-weight:400;letter-spacing:.5px;color:#f3e9f0;margin-right:4px}
+#clover-duet-bar .cd-logo b{color:#d23b4e;font-weight:800}
+#clover-duet-bar .cd-script{max-width:220px;overflow:hidden;text-overflow:ellipsis;color:#9a8a94}
+#clover-duet-bar .cd-btn{appearance:none;border:1px solid #2a2030;background:#1a1520;color:#f3e9f0;border-radius:9px;padding:7px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}
+#clover-duet-bar .cd-btn:hover{border-color:#c2187f}
+#clover-duet-bar .cd-btn:disabled{opacity:.4;cursor:default}
+#clover-duet-bar .cd-follow.on{background:#c2187f;border-color:#c2187f;color:#fff}
+#clover-duet-bar .cd-flip.on{background:#3a2a38}
+#clover-duet-bar .cd-stop{background:#d23b4e;border-color:#d23b4e;color:#fff}
+#clover-duet-bar .cd-sync{min-width:52px;text-align:center;color:#9a8a94}
+#clover-duet-bar .cd-status{color:#34c759;margin-left:4px}
+#clover-duet-bar .cd-x{appearance:none;border:0;background:transparent;color:#9a8a94;font-size:18px;cursor:pointer;padding:0 4px}
+#clover-duet-bar.cd-min > :not(.cd-logo):not(.cd-x){display:none}

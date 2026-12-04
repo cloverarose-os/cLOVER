@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0c0b10">
+    <WebView android:id="@+id/web" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/finder" android:orientation="vertical" android:gravity="center" android:padding="32dp" android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:layout_width="96dp" android:layout_height="96dp" android:src="@mipmap/ic_launcher" android:contentDescription="@string/app_name"/>
+        <TextView android:id="@+id/status" android:text="Looking for your cLOVER on this network..." android:textColor="#e8e8ec" android:textSize="17sp" android:gravity="center" android:layout_marginTop="24dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <EditText android:id="@+id/addr" android:hint="or type its address, e.g. clover.local" android:textColor="#e8e8ec" android:textColorHint="#8a8a92" android:inputType="textUri" android:layout_marginTop="28dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/go" android:text="Open" android:layout_marginTop="12dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <TextView android:text="The machine must be on and joined to the same Wi-Fi as this phone." android:textColor="#8a8a92" android:textSize="13sp" android:gravity="center" android:layout_marginTop="24dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    </LinearLayout>
+</FrameLayout>

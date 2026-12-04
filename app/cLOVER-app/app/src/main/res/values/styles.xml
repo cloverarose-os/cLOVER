@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Clover" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#0c0b10</item>
+        <item name="android:statusBarColor">#0c0b10</item>
+        <item name="android:navigationBarColor">#0c0b10</item>
+        <item name="colorPrimary">#ff4fa3</item><item name="colorAccent">#ff4fa3</item>
+    </style>
+</resources>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cLOVER Scene</title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="brand" id="home">c<b>LOVER</b> <span class="sub">scene</span></div>
+  <form id="search" autocomplete="off"><input id="q" type="search" placeholder="search free scripts (by:name for a creator)" spellcheck="false"><button type="button" id="qclear" class="ghost" title="clear">×</button><button type="submit">Search</button></form>
+  <div class="right">
+    <button id="collbtn" class="ghost" title="script collections: one post holding many scripts, each with its own video">Collections</button>
+    <button id="savedbtn" class="ghost">Saved <span id="savedcount">0</span></button>
+    <button id="libbtn" class="ghost">Library <span id="libcount">0</span></button>
+    <button id="localbtn" class="ghost">Local files</button>
+    <button id="setbtn" class="ghost">Settings</button>
+    <div id="machine" class="chip off" title="click to change the address"><span class="dot"></span><span id="mtext">looking for cLOVER…</span></div>
+  </div>
+</header>
+
+<nav id="modes">
+  <div class="row">
+    <span class="rowlabel">sort</span>
+    <button data-sort="best" class="hidden">Best match</button>
+    <button data-sort="hot">Hot this week</button>
+    <button data-sort="month">Top this month</button>
+    <button data-sort="year">Top this year</button>
+    <button data-sort="new">Newest</button>
+    <span class="sep"></span>
+    <span class="rowlabel">show</span>
+    <button data-filt="playable" title="hide posts whose video is behind a paywall, that have no video link, or that live on a site which has only ever asked for a sign in">Plays here only</button>
+    <button data-filt="flat" title="hide scripts made for VR headset videos">No VR</button>
+    <span class="spacer"></span>
+    <span id="modehint" class="hint"></span>
+  </div>
+  <div class="row tags">
+    <span class="rowlabel">tags</span>
+    <button data-tag="hypno">hypno</button><button data-tag="hypnosis">hypnosis</button><button data-tag="pmv">pmv</button><button data-tag="hmv">hmv</button><button data-tag="cock-hero">cock hero</button><button data-tag="fap-hero">fap hero</button><button data-tag="joi">joi</button><button data-tag="edging">edging</button><button data-tag="sissy">sissy</button><button data-tag="goon">goon</button><button data-tag="hentai">hentai</button><button data-tag="compilation">compilation</button>
+  </div>
+</nav>
+
+<main id="main">
+  <div class="grid" id="list"><div class="empty">loading…</div></div>
+  <div id="more" class="more"></div>
+</main>
+
+<section id="player" class="player hidden">
+  <div class="pbar">
+    <button id="pback" class="ghost">‹ back</button>
+    <div id="ptitle" class="ptitle"></div>
+    <span id="pscript" class="pscript"></span>
+    <span id="pstats" class="pstats"></span>
+    <button id="pprev" class="ghost" title="previous video">⏮</button><button id="pnext" class="ghost" title="next video (queue first, then the list)">⏭</button>
+    <button id="psave" class="ghost">☆ save</button>
+    <button id="pmark" class="ghost" title="bookmark this moment">＋ mark</button>
+    <button id="poverlay" class="ghost" title="draw the script over the bottom of the video">overlay</button>
+    <button id="pskip" class="ghost hidden">skip to the script</button>
+    <button id="pview" class="ghost hidden" title="switch between the video alone and the whole site page">site view</button>
+    <button id="pchap" class="ghost hidden" title="jump to a chapter of the script">chapters</button>
+    <button id="pscripts" class="ghost">change script</button>
+    <a id="ppost" class="ghost linkbtn" target="_blank">post</a>
+    <button id="prate" class="ghost" title="video speed (the machine follows)">1x</button>
+    <button id="pfull" class="ghost">full screen</button>
+  </div>
+  <div class="pstage">
+    <video id="pvideo" controls playsinline></video>
+    <iframe id="pframe" class="hidden" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock" referrerpolicy="no-referrer"></iframe>
+    <div id="pnote" class="pnote hidden"></div>
+  </div>
+  <div id="pcands" class="pcands hidden"></div>
+  <div id="pchaps" class="pcands hidden"></div>
+  <div id="prpop" class="ratepop hidden"><span class="hint">video speed</span><input id="prslider" type="range" min="0.25" max="2" step="0.05" value="1"><span id="prval">1.00x</span><button id="prreset" class="ghost">1x</button></div>
+  <div class="pgraphwrap"><canvas id="pgraph" height="96"></canvas><div class="pkeys">space play · ← → 5 s · hold H to hold the machine · F full screen · S stop machine · Esc back</div></div>
+</section>
+
+<footer id="now">
+  <div class="nowleft">
+    <div class="label">script</div>
+    <div id="nscript" class="val">none loaded</div>
+  </div>
+  <div class="nowmid">
+    <div class="gauge"><div class="range" id="grange"></div><div class="pos" id="gpos"></div><div class="tgt" id="gtgt"></div></div>
+    <div class="gaugelabels"><span>home</span><span id="gdepth">depth range</span><span>deep</span></div>
+  </div>
+  <div class="nowright">
+    <button id="follow" class="big" disabled>FOLLOW</button>
+    <button id="minus" class="ghost" title="read earlier">−</button><span id="sync">0 ms</span><button id="plus" class="ghost" title="read further ahead">+</button>
+    <button id="flip" class="ghost" title="swap which end of the script is home">FLIP</button>
+    <button id="inten" class="ghost" title="intensity: how much of your depth range the script uses">100%</button>
+    <button id="hold" class="ghost" title="the machine waits where it is while the video plays on (or hold H)">HOLD</button>
+    <button id="stop" class="stop">STOP</button>
+  </div>
+</footer>
+
+<aside id="library" class="drawer">
+  <div class="drawerhead"><h3>Library</h3><button class="x" id="libclose">×</button></div>
+  <div id="liblist" class="liblist"></div>
+  <div class="drawerfoot"><label class="filebtn">Import .funscript<input type="file" id="libimport" accept=".funscript,application/json" multiple></label></div>
+</aside>
+
+<aside id="local" class="drawer wide">
+  <div class="drawerhead"><h3>Local files</h3><button class="x" id="localclose">×</button></div>
+  <div class="localbody">
+    <div class="localpick">
+      <label class="filebtn">Pick a video<input type="file" id="lvideo" accept="video/*"></label>
+      <label class="filebtn">Pick its script<input type="file" id="lscript" accept=".funscript,application/json"></label>
+      <span id="lmatch" class="hint"></span>
+    </div>
+    <video id="lplayer" controls playsinline></video>
+  </div>
+</aside>
+
+<aside id="coll" class="drawer wide">
+  <div class="drawerhead"><h3 id="colltitle">Collection</h3><button class="x" id="collclose">×</button></div>
+  <div class="setbody"><p class="hint" id="collnote"></p><div id="colllist" class="coll-list"></div></div>
+</aside>
+
+<aside id="settings" class="drawer">
+  <div class="drawerhead"><h3>Settings</h3><button class="x" id="setclose">×</button></div>
+  <div class="setbody">
+    <div class="setnote">Changes save as you make them.</div>
+    <section>
+      <h4>Max depth</h4>
+      <p class="hint">How deep cLOVER goes for a script, in inches from home. The script's full stroke plays between home and this point. Set where it starts by where you sit.</p>
+      <div class="rowf"><label>Max depth <input id="sdhi" type="number" step="0.1" min="0.2" max="8.8"> in</label><button id="sdapply" class="autosave">Apply</button></div>
+      <p class="hint" id="sdnow"></p>
+    </section>
+    <section>
+      <h4>Script direction</h4>
+      <p class="hint">Which end of the script is home. Same as FLIP, and remembered.</p>
+      <div class="rowf"><label class="radio"><input type="radio" name="sdir" value="deep"> 0 is deep, 100 is home (the usual way)</label></div>
+      <div class="rowf"><label class="radio"><input type="radio" name="sdir" value="home"> 0 is home, 100 is deep</label></div>
+    </section>
+    <section>
+      <h4>Motion</h4>
+      <p class="hint">Top speed is a comfort cap. Leave it empty for the machine's own limit.</p>
+      <div class="rowf"><label>Top speed <input id="smax" type="number" step="0.5" min="0" max="20" placeholder="no limit"> in/s</label><label class="radio" title="rounded turns at each end of a stroke"><input type="radio" name="sstyle" value="smooth"> Smooth: rounded turns at each end</label><label class="radio" title="plain straight lines between the script's points, like most players"><input type="radio" name="sstyle" value="straight"> Straight: plain lines between points</label><label class="radio" title="jump to each point as fast as the machine goes: hard and abrupt, for people who want the raw script"><input type="radio" name="sstyle" value="step"> Step: jumps to each point (hard)</label><label class="radio" title="when a script goes quiet for more than 5 seconds, keep a slow gentle stroke going; off by default because some pauses are meant"><input type="checkbox" id="sfill"> Fill pauses over 5 seconds with a slow stroke</label></div>
+      <div class="rowf"><label class="radio"><input type="checkbox" id="sshrink"> Auto depth</label><button id="smotionapply" class="autosave">Apply</button></div>
+      <p class="hint">Auto depth is off by default: cLOVER plays every stroke at the script's full depth and speed. Turn it on and a stroke that needs more speed than the machine has is made shallower so it stays in time, and if the home sensor sees the belt slipping, the deep end is trimmed a little at a time until it stops. The catch: you get less depth on the hardest parts. Your Max depth setting is never changed. <span id="sautonow"></span></p>
+    </section>
+    <section>
+      <h4>HOLD</h4>
+      <p class="hint">What the machine does while HOLD is on (button or hold H). Letting go always eases back into the script.</p>
+      <div class="rowf"><label class="radio"><input type="radio" name="shold" value="still"> Wait where it is</label><label class="radio"><input type="radio" name="shold" value="tease"> Slow short tease stroke</label><label class="radio"><input type="radio" name="shold" value="home"> Ease back home</label></div>
+    </section>
+    <section>
+      <h4>Timing</h4>
+      <p class="hint">How far ahead of the video the machine runs. 0 is measured to line up. Raise it if cLOVER feels late.</p>
+      <div class="rowf"><label>Lead <input id="slead" type="number" step="10" min="0" max="600"> ms</label><button id="sleadapply" class="autosave">Apply</button></div>
+    </section>
+    <section>
+      <h4>Warm up and edging</h4>
+      <p class="hint">Warm up starts each video at 30 percent and grows to full. The HOLD drop makes every round a little gentler. 0 turns either off.</p>
+      <div class="rowf"><label>Warm up <input id="swarm" type="number" min="0" max="30" step="1"> min</label><label>After each HOLD, lower by <input id="sdrop" type="number" min="0" max="50" step="5"> %</label><button id="sedgeapply" class="autosave">Apply</button></div>
+    </section>
+    <section>
+      <h4>Playing</h4>
+      <div class="rowf"><label class="radio"><input type="checkbox" id="sshuffle"> Shuffle: next picks a random video from the list</label></div>
+      <div class="rowf"><label class="radio"><input type="checkbox" id="supnext"> When a video ends, offer the next one in the list (8 second countdown)</label></div>
+    </section>
+    <section>
+      <h4>Hidden posts</h4>
+      <div class="rowf"><span class="hint" id="shidden"></span><button id="sunhide" class="ghost">Show them again</button></div>
+    </section>
+    <section>
+      <h4>Other players (TCode)</h4>
+      <p class="hint">Lets players like MultiFunPlayer or XTPlayer drive cLOVER directly over your Wi-Fi: TCode on UDP or TCP port 8000 at <span id="stcaddr">clover.local</span>, axis L0. They move it inside the same depth range. cLOVER has to be homed first, and this page takes over whenever it is following.</p>
+      <div class="rowf"><label class="radio"><input type="checkbox" id="stc"> Let other players drive cLOVER</label><label class="radio" title="for players whose 0 and 1 come out the wrong way round"><input type="checkbox" id="stcinv"> Swap their ends</label><span class="hint" id="stcnow"></span></div>
+    </section>
+    <section>
+      <h4>Machine</h4>
+      <div class="rowf"><label>Address <input id="shost" type="text" placeholder="clover.local"></label><button id="shostapply">Apply</button></div>
+    </section>
+  </div>
+</aside>
+
+<div id="ipop" class="ratepop ipop hidden"><span class="hint">intensity</span><input id="islider" type="range" min="20" max="100" step="5" value="100"><span id="ival">100%</span><button id="ireset" class="ghost">100%</button></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

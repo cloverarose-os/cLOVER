@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060" font-family="Inter, Segoe UI, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1600" height="1060" fill="#111216"/>
+<text x="40" y="50" fill="#e8e8ec" font-size="30"><tspan font-weight="400">c</tspan><tspan font-weight="800" fill="#d23b4e">LOVER</tspan><tspan font-weight="700"> wiring, rev 5</tspan></text>
+<text x="40" y="78" fill="#9a9aa6" font-size="16">The ESP32-S3 drives the DM542TE directly at 3.3 V. There is no level shifter in this build. Pin names are as printed on the boards.</text>
+<rect x="40" y="120" width="220" height="120" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="54" y="148" fill="#e8e8ec" font-size="18" font-weight="700">Mains in</text>
+<text x="54" y="169" fill="#9a9aa6" font-size="13">AC cord (cut PC cord)</text>
+<circle cx="260" cy="180" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="246" y="185" fill="#e8e8ec" font-size="14" text-anchor="end">L</text>
+<circle cx="260" cy="205" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="246" y="210" fill="#e8e8ec" font-size="14" text-anchor="end">N</text>
+<circle cx="260" cy="230" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="246" y="235" fill="#e8e8ec" font-size="14" text-anchor="end">earth</text>
+<rect x="340" y="120" width="260" height="160" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="354" y="148" fill="#e8e8ec" font-size="18" font-weight="700">Mean Well LRS-350-36</text>
+<text x="354" y="169" fill="#9a9aa6" font-size="13">36 V 9.7 A, in its own printed box</text>
+<circle cx="340" cy="180" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="354" y="185" fill="#e8e8ec" font-size="14">L</text>
+<circle cx="340" cy="205" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="354" y="210" fill="#e8e8ec" font-size="14">N</text>
+<circle cx="340" cy="230" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="354" y="235" fill="#e8e8ec" font-size="14">FG</text>
+<circle cx="600" cy="195" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="586" y="200" fill="#e8e8ec" font-size="14" text-anchor="end">+V</text>
+<circle cx="600" cy="245" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="586" y="250" fill="#e8e8ec" font-size="14" text-anchor="end">-V</text>
+<path d="M260,180 L340,180" fill="none" stroke="#f08a3c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M260,205 L340,205" fill="none" stroke="#4f8fe0" stroke-width="3" stroke-linejoin="round"/>
+<path d="M260,230 L340,230" fill="none" stroke="#3fbf6f" stroke-width="3" stroke-linejoin="round"/>
+<text x="340" y="305" fill="#9a9aa6" font-size="13" text-anchor="start">Set the trim pot to 36.0 V before connecting anything else. Keep the PSU box closed in use.</text>
+<rect x="700" y="120" width="220" height="160" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="714" y="148" fill="#e8e8ec" font-size="18" font-weight="700">Rocker switch, DPST</text>
+<text x="714" y="169" fill="#9a9aa6" font-size="13">rear panel, switches BOTH legs</text>
+<circle cx="700" cy="195" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="714" y="200" fill="#e8e8ec" font-size="14">+ in</text>
+<circle cx="700" cy="245" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="714" y="250" fill="#e8e8ec" font-size="14">- in</text>
+<circle cx="920" cy="195" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="906" y="200" fill="#e8e8ec" font-size="14" text-anchor="end">+ out</text>
+<circle cx="920" cy="245" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="906" y="250" fill="#e8e8ec" font-size="14" text-anchor="end">- out</text>
+<path d="M600,195 L625,195" fill="none" stroke="#e0453f" stroke-width="3" stroke-linejoin="round"/>
+<path d="M675,195 L700,195" fill="none" stroke="#e0453f" stroke-width="3" stroke-linejoin="round"/>
+<rect x="625" y="185" width="50" height="20" rx="4" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="650" y="178" fill="#ff4fa3" font-size="12" text-anchor="middle">a fuse goes here</text>
+<path d="M600,245 L700,245" fill="none" stroke="#9a9aa6" stroke-width="3" stroke-linejoin="round"/>
+<text x="650" y="261" fill="#9a9aa6" font-size="12" text-anchor="middle">0 V</text>
+<rect x="1200" y="120" width="340" height="370" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="148" fill="#e8e8ec" font-size="18" font-weight="700">DM542TE stepper driver</text>
+<text x="1214" y="169" fill="#9a9aa6" font-size="13">bay floor, terminals toward the board</text>
+<circle cx="1200" cy="195" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="200" fill="#e8e8ec" font-size="14">VDC+  (36 V)</text>
+<circle cx="1200" cy="230" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="235" fill="#e8e8ec" font-size="14">GND</text>
+<circle cx="1200" cy="320" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="325" fill="#e8e8ec" font-size="14">PUL+</text>
+<circle cx="1200" cy="348" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="353" fill="#e8e8ec" font-size="14">PUL-</text>
+<circle cx="1200" cy="376" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="381" fill="#e8e8ec" font-size="14">DIR+</text>
+<circle cx="1200" cy="404" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="409" fill="#e8e8ec" font-size="14">DIR-</text>
+<circle cx="1200" cy="432" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="437" fill="#e8e8ec" font-size="14">ENA+</text>
+<circle cx="1200" cy="460" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="465" fill="#e8e8ec" font-size="14">ENA-</text>
+<circle cx="1260" cy="490" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1260" y="478" fill="#e8e8ec" font-size="13" text-anchor="middle">A+</text>
+<circle cx="1330" cy="490" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1330" y="478" fill="#e8e8ec" font-size="13" text-anchor="middle">A-</text>
+<circle cx="1400" cy="490" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1400" y="478" fill="#e8e8ec" font-size="13" text-anchor="middle">B+</text>
+<circle cx="1470" cy="490" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1470" y="478" fill="#e8e8ec" font-size="13" text-anchor="middle">B-</text>
+<path d="M920,195 L1200,195" fill="none" stroke="#e0453f" stroke-width="3" stroke-linejoin="round"/>
+<text x="1060" y="189" fill="#e0453f" font-size="12" text-anchor="middle">36 V</text>
+<path d="M920,245 L1180,245 L1180,230 L1200,230" fill="none" stroke="#9a9aa6" stroke-width="3" stroke-linejoin="round"/>
+<rect x="700" y="380" width="220" height="150" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="714" y="408" fill="#e8e8ec" font-size="18" font-weight="700">Buck converter 5 V 8 A</text>
+<text x="714" y="429" fill="#9a9aa6" font-size="13">15 to 90 V in, potted</text>
+<circle cx="700" cy="445" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="714" y="450" fill="#e8e8ec" font-size="14">IN+</text>
+<circle cx="700" cy="495" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="714" y="500" fill="#e8e8ec" font-size="14">IN-</text>
+<circle cx="920" cy="445" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="906" y="450" fill="#e8e8ec" font-size="14" text-anchor="end">OUT+ (yellow)</text>
+<circle cx="920" cy="495" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="906" y="500" fill="#e8e8ec" font-size="14" text-anchor="end">OUT- (black)</text>
+<path d="M960,195 L960,340 L660,340 L660,445 L700,445" fill="none" stroke="#e0453f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M1000,245 L1000,350 L650,350 L650,495 L700,495" fill="none" stroke="#9a9aa6" stroke-width="2" stroke-linejoin="round"/>
+<text x="700" y="556" fill="#9a9aa6" font-size="13" text-anchor="start">Meter the output at 5.0 V before connecting the board.</text>
+<text x="700" y="574" fill="#9a9aa6" font-size="13" text-anchor="start">Input wire colors as printed on its label.</text>
+<rect x="1200" y="590" width="340" height="100" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="618" fill="#e8e8ec" font-size="18" font-weight="700">NEMA 23 motor (23HS30)</text>
+<text x="1214" y="639" fill="#9a9aa6" font-size="13">3 bolts; leads face the rear, out the 4th flange hole</text>
+<circle cx="1260" cy="590" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1260" y="578" fill="#e8e8ec" font-size="13" text-anchor="middle">black</text>
+<path d="M1260,490 L1260,590" fill="none" stroke="#9a9aa6" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1330" cy="590" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1330" y="578" fill="#e8e8ec" font-size="13" text-anchor="middle">green</text>
+<path d="M1330,490 L1330,590" fill="none" stroke="#3fbf6f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1400" cy="590" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1400" y="578" fill="#e8e8ec" font-size="13" text-anchor="middle">red</text>
+<path d="M1400,490 L1400,590" fill="none" stroke="#e0453f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1470" cy="590" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1470" y="578" fill="#e8e8ec" font-size="13" text-anchor="middle">blue</text>
+<path d="M1470,490 L1470,590" fill="none" stroke="#4f8fe0" stroke-width="3" stroke-linejoin="round"/>
+<rect x="620" y="620" width="340" height="370" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="634" y="648" fill="#e8e8ec" font-size="18" font-weight="700">ESP32-S3 DevKit (N16R8)</text>
+<text x="634" y="669" fill="#9a9aa6" font-size="13">pins as printed; onboard RGB LED lights the clover in the lid</text>
+<circle cx="620" cy="680" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="634" y="685" fill="#e8e8ec" font-size="14">5V</text>
+<circle cx="620" cy="710" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="634" y="715" fill="#e8e8ec" font-size="14">G  (USB end)</text>
+<circle cx="620" cy="740" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="634" y="745" fill="#e8e8ec" font-size="14">3V3</text>
+<circle cx="620" cy="770" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="634" y="775" fill="#e8e8ec" font-size="14">4</text>
+<circle cx="620" cy="800" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="634" y="805" fill="#e8e8ec" font-size="14">5</text>
+<circle cx="620" cy="830" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="634" y="835" fill="#e8e8ec" font-size="14">6</text>
+<circle cx="620" cy="860" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="634" y="865" fill="#e8e8ec" font-size="14">7</text>
+<circle cx="960" cy="680" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="946" y="685" fill="#e8e8ec" font-size="14" text-anchor="end">39</text>
+<circle cx="960" cy="710" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="946" y="715" fill="#e8e8ec" font-size="14" text-anchor="end">40</text>
+<circle cx="960" cy="740" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="946" y="745" fill="#e8e8ec" font-size="14" text-anchor="end">41</text>
+<circle cx="960" cy="770" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="946" y="775" fill="#e8e8ec" font-size="14" text-anchor="end">G  (antenna end)</text>
+<text x="634" y="960" fill="#9a9aa6" font-size="12" text-anchor="start">Powered from the buck. USB is for the first flash only; updates go over Wi-Fi.</text>
+<path d="M920,445 L980,445 L980,600 L580,600 L580,680 L620,680" fill="none" stroke="#e8c23a" stroke-width="3" stroke-linejoin="round"/>
+<text x="780" y="594" fill="#e8c23a" font-size="12" text-anchor="middle">5 V</text>
+<path d="M920,495 L990,495 L990,610 L570,610 L570,710 L620,710" fill="none" stroke="#9a9aa6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M960,680 L1100,680 L1100,320 L1200,320" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-linejoin="round"/>
+<text x="1130" y="312" fill="#ff4fa3" font-size="12" text-anchor="middle">STEP</text>
+<path d="M960,710 L1120,710 L1120,376 L1200,376" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-linejoin="round"/>
+<text x="1150" y="368" fill="#ff4fa3" font-size="12" text-anchor="middle">DIR</text>
+<path d="M960,740 L1140,740 L1140,432 L1200,432" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-linejoin="round"/>
+<text x="1170" y="424" fill="#ff4fa3" font-size="12" text-anchor="middle">EN</text>
+<path d="M960,770 L1160,770 L1160,348 L1200,348" fill="none" stroke="#9a9aa6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M1160,404 L1200,404" fill="none" stroke="#9a9aa6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M1160,460 L1200,460" fill="none" stroke="#9a9aa6" stroke-width="2" stroke-linejoin="round"/>
+<text x="620" y="1012" fill="#9a9aa6" font-size="12" text-anchor="start">39 STEP, 40 DIR, 41 EN (high = motor disabled). PUL-, DIR-, ENA- all go to the board ground.</text>
+<rect x="40" y="640" width="260" height="150" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="54" y="668" fill="#e8e8ec" font-size="18" font-weight="700">Hall sensor KY-003 (A3144)</text>
+<text x="54" y="689" fill="#9a9aa6" font-size="13">on the printed stand, element toward the magnet</text>
+<circle cx="300" cy="700" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="286" y="705" fill="#e8e8ec" font-size="14" text-anchor="end">S</text>
+<circle cx="300" cy="740" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="286" y="745" fill="#e8e8ec" font-size="14" text-anchor="end">+</text>
+<circle cx="300" cy="780" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="286" y="785" fill="#e8e8ec" font-size="14" text-anchor="end">-</text>
+<path d="M300,700 L500,700 L500,860 L620,860" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-linejoin="round"/>
+<text x="400" y="694" fill="#ff4fa3" font-size="12" text-anchor="middle">S to 7</text>
+<path d="M300,740 L540,740 L540,680 L620,680" fill="none" stroke="#e8c23a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M300,780 L520,780 L520,710 L620,710" fill="none" stroke="#9a9aa6" stroke-width="2" stroke-linejoin="round"/>
+<rect x="411" y="730" width="18" height="40" fill="#2a2a33" stroke="#e8e8ec" stroke-width="2"/>
+<path d="M420,700 L420,730" fill="none" stroke="#e8e8ec" stroke-width="2" stroke-linejoin="round"/>
+<path d="M420,770 L420,780" fill="none" stroke="#e8e8ec" stroke-width="2" stroke-linejoin="round"/>
+<text x="436" y="755" fill="#e8e8ec" font-size="12" text-anchor="start">22 kΩ</text>
+<text x="40" y="812" fill="#9a9aa6" font-size="12" text-anchor="start">The resistor from S to ground forms a divider with the module pull up:</text>
+<text x="40" y="828" fill="#9a9aa6" font-size="12" text-anchor="start">S reads about 3 V with no magnet, near 0 V with the magnet present.</text>
+<rect x="40" y="880" width="260" height="150" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="54" y="908" fill="#e8e8ec" font-size="18" font-weight="700">INMP441 mic (optional)</text>
+<text x="54" y="929" fill="#9a9aa6" font-size="13">no function in v0.8, reserved</text>
+<circle cx="300" cy="925" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="286" y="930" fill="#e8e8ec" font-size="14" text-anchor="end">VDD</text>
+<circle cx="300" cy="945" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="286" y="950" fill="#e8e8ec" font-size="14" text-anchor="end">SCK</text>
+<circle cx="300" cy="965" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="286" y="970" fill="#e8e8ec" font-size="14" text-anchor="end">WS</text>
+<circle cx="300" cy="985" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="286" y="990" fill="#e8e8ec" font-size="14" text-anchor="end">SD</text>
+<circle cx="300" cy="1005" r="6" fill="#111216" stroke="#e8e8ec" stroke-width="2"/>
+<text x="286" y="1010" fill="#e8e8ec" font-size="14" text-anchor="end">GND + L/R</text>
+<path d="M300,925 L460,925 L460,740 L620,740" fill="none" stroke="#6f6f7a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M300,945 L470,945 L470,770 L620,770" fill="none" stroke="#6f6f7a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M300,965 L480,965 L480,800 L620,800" fill="none" stroke="#6f6f7a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M300,985 L490,985 L490,830 L620,830" fill="none" stroke="#6f6f7a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M300,1005 L520,1005 L520,780" fill="none" stroke="#6f6f7a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="40" y="1048" fill="#9a9aa6" font-size="12" text-anchor="start">VDD to 3V3, SCK to 4, WS to 5, SD to 6, GND and L/R to G.</text>
+<rect x="1200" y="740" width="340" height="290" rx="10" fill="#1c1d23" stroke="#e8e8ec" stroke-width="2"/>
+<text x="1214" y="768" fill="#e8e8ec" font-size="18" font-weight="700">DM542TE DIP switches</text>
+<text x="1214" y="789" fill="#9a9aa6" font-size="13">as used; no missed steps at 1200 mm/s</text>
+<text x="1214" y="810" fill="#e8e8ec" font-size="13" text-anchor="start">SW1 off, SW2 on, SW3 on</text>
+<text x="1214" y="826" fill="#9a9aa6" font-size="12" text-anchor="start">3.8 A peak (2.7 A RMS)</text>
+<text x="1214" y="840" fill="#e8e8ec" font-size="13" text-anchor="start">SW4 off</text>
+<text x="1214" y="856" fill="#9a9aa6" font-size="12" text-anchor="start">half current at standstill</text>
+<text x="1214" y="870" fill="#e8e8ec" font-size="13" text-anchor="start">SW5 off, SW6 off, SW7 on, SW8 on</text>
+<text x="1214" y="886" fill="#9a9aa6" font-size="12" text-anchor="start">1600 pulses per rev</text>
+<text x="1214" y="920" fill="#9a9aa6" font-size="12" text-anchor="start">If the motor runs hot, start at 2.0 A peak and raise it</text>
+<text x="1214" y="936" fill="#9a9aa6" font-size="12" text-anchor="start">only if it skips steps.</text>
+<text x="1214" y="972" fill="#9a9aa6" font-size="12" text-anchor="start">Wire gauge: 18 AWG for the 36 V run and the motor,</text>
+<text x="1214" y="988" fill="#9a9aa6" font-size="12" text-anchor="start">22 to 24 AWG for signals.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphY2RkZDFjNy1iNDFlLTQ1ZGUtOThjZi0zYmZlNjY2MzliZjMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaO3Wt8XQ6Zu/JJ+ice3ZJfwAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo0NDdkZmY0Yi05NjQxLTQ4ZTYtOTMzZi1iNDI1MmQ1NzM4NjZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoMO4PNTVDsgTh/sSKEgI1rAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggbuUL6obKV8ff7Cc78eXw6dKfDaVnOLmROCOjAJsw9vmkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaP5sxdcwAAhuVy8ZeVwiQboAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINtjuj8Ey69Yc0G1OlPT2L/8nPTOsh3IndzkZZRPuReyZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUicZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmFjZGRkMWM3LWI0MWUtNDVkZS05OGNmLTNiZmU2NjYzOWJmMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmQ5ODliODYyLTQwNjMtNDQzNy05NzY2LTk4YTY1NDdhZWIxMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBu5QvqhspXx9/sJzvx5fDp0p8NpWc4uZE4I6MAmzD2+aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgguTbEufDOmkV3r+4V4heHgFIBfJ/7oqJe9iQEQMRdwbGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggmqJGtgzWGpgdnOYTfswGuUVkxQFvRU8aMLhP8bcF/mR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKquBNqoinSqEv0HsxS9x4Rd1er3bfOQxGGq9WPlx2IDJKDJOsq21MhIbF0fWb7hJQcu/6Bxs9oO2FmeOI1EO5I=</c2pa:manifest></metadata></svg>

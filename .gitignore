@@ -1,0 +1,10 @@
+# never publish the app signing key
+keystore.properties
+*.jks
+*.keystore
+**/signing*/
+# build output
+build/
+.gradle/
+.kotlin/
+local.properties
