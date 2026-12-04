@@ -1,12 +1,12 @@
 # cLOVER
 
-cLOVER is a 3D printed, belt driven linear reciprocating machine. A NEMA 23 stepper drives a 20 x 20 V slot extrusion back and forth through a GT2 belt, and an ESP32-S3 runs it. There is no cloud service and no account. The board serves its own control app on your home Wi-Fi, so any phone or computer on the same network can open it at `http://clover.local/`.
+cLOVER is a 3D printed, belt driven linear Open Source S3X Machine. A NEMA 23 stepper drives a 20 x 20 V slot extrusion back and forth through a GT2 belt, and an ESP32-S3 runs it. There is no cloud service and no account. The board serves its own control app on your home Wi-Fi, so any phone or computer on the same network can open it at `http://clover.local/`.
 
 It can run on its own (you set depth and pace), follow the beat of music your phone hears, or follow a funscript while a video plays, the same format other script players use.
 
 Designed and built by Chloe Rose. Hardware files and documentation are CC BY 4.0; firmware and software are MIT. The details are in [docs/LICENSE.md](docs/LICENSE.md).
 
-It's free to build, change and share. If it's been useful and you'd like to chip in, Chloe's Cash App is [$CrimsonInClover](https://cash.app/$CrimsonInClover). Paying nothing is fine.
+It's free to build, change and share. If it's been useful and you'd like to chip in, Chloe's Cash App is [$CrimsonInClover](https://cash.app/$CrimsonInClover).
 
 > Read the safety section in [docs/README.md](docs/README.md#safety-read-this-first) before you power one on. It moves at over a metre a second, homes itself every time it boots, and runs from a mains power supply.
 
