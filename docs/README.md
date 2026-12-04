@@ -1,8 +1,8 @@
 # cLOVER
 
-A 3D printed, belt driven linear reciprocating machine. A 20 x 20 V slot extrusion rides on six V wheels inside a printed head, a NEMA 23 stepper drives it through a GT2 belt loop, and an ESP32-S3 runs it from a web app on your phone. Stroke, pace and lighting are set live; the machine homes itself on a hall sensor at power up and corrects for belt slip while it runs.
+A 3D printed, belt driven linear reciprocating machine. A 20 x 20 V slot extrusion rides on six V wheels inside a printed head, a NEMA 23 stepper drives it through a GT2 belt loop, and an ESP32-S3 runs it from a web app on your phone or computer. Stroke, pace and lighting are set live; the machine homes itself on a hall sensor at power up and corrects for belt slip while it runs. It can also follow music or a funscript.
 
-Designed and built by Chloe Rose. Open hardware: hardware files and documentation are CC BY 4.0, firmware and app are MIT. If it is useful to you and you feel like it, there is a donation link on the project page. Paying nothing is fine.
+Designed and built by Chloe Rose. Open hardware: hardware files and documentation are CC BY 4.0, firmware and app are MIT.
 
 ## What it does
 
@@ -13,6 +13,9 @@ Designed and built by Chloe Rose. Open hardware: hardware files and documentatio
 * Idle timeout: the driver switches off after 10 minutes of no motion
 * RGB status light under the clover on the lid, with solid, breathe, pulse, heart, rainbow and candle modes and a colour wheel
 * Music mode driven by your phone's microphone (see the app guide)
+* Scene: plays a video while the machine follows its funscript, with a browser extension on a computer
+* TCode input for other script players such as MultiFunPlayer
+* An optional owner lock, firmware updates from this repository, and automatic fallback to the previous firmware if an update fails
 * Installable web app served by the machine itself; no cloud, no account
 
 ## Safety, read this first
@@ -31,8 +34,8 @@ Designed and built by Chloe Rose. Open hardware: hardware files and documentatio
 | | |
 |---|---|
 | Stroke | 0 to 223.5 mm |
-| Speed cap | 1200 mm/s |
-| Acceleration | 50 to 20 000 mm/s² (the Pace slider) |
+| Speed cap | 1200 mm/s standard, adjustable up to 2000 mm/s (machine limits) |
+| Acceleration | 50 to 20 000 mm/s² on the Pace slider; adjustable up to 60 000 mm/s² |
 | Drive | NEMA 23, 1.9 N m, GT2 30T pulley, 6 mm GT2 belt, 1600 pulses/rev (26.667 steps/mm) |
 | Rail | 20 x 20 V slot extrusion, 422 mm, on six 24 mm POM V wheels |
 | Controller | ESP32-S3 DevKitC N16R8, DM542TE driver |
@@ -47,9 +50,11 @@ Designed and built by Chloe Rose. Open hardware: hardware files and documentatio
 stl/        print files, already oriented for the bed
 step/       STEP files of every part (head, base, accessories) plus two assembly STEPs
 orca/       an Orca Slicer project with all 12 plates for a 270 mm bed
-firmware/   Arduino sketch, partition table, build and flash notes
-app/        the web app is served from the firmware; this folder holds its source
-docs/       this file, BOM.md, FASTENERS.md, PRINTING.md, ASSEMBLY.md, WIRING.md, FIRMWARE.md, APP.md, wiring_rev5.png
+firmware/   the Arduino sketch and a built .bin ready to flash
+chrome/     the browser extension that adds Scene on a computer, and its Windows installer
+app/        the Android app: source and APK
+docs/       this file, BOM.md, FASTENERS.md, PRINTING.md, ASSEMBLY.md, WIRING.md, FIRMWARE.md, APP.md, the wiring diagram
+tools/      publish.py, which keeps version.json in step with the files
 ```
 
 ## Build order

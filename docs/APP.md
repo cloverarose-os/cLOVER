@@ -1,42 +1,79 @@
-# The app
+# Using cLOVER
 
-The machine serves its own app. Open `http://clover.local/` on your phone (or the board's address), then add it to your home screen from the browser menu so it opens full screen. No account, no cloud; it only works on your own network.
+The machine serves its own app. Open `http://clover.local/` on a phone or computer on the same Wi-Fi. On a phone, add it to the home screen from the browser menu so it opens full screen. If your phone can't find `clover.local` (some Android versions can't), use the address from your router's client list instead.
+
+The page has four tabs along the bottom and an account icon at the top right. On a computer the tabs sit in two columns; on a phone they stack.
 
 ## Ride
 
-* **START** homes first if needed, then runs. **STOP** ramps the motion down over about a second and parks at home; press it twice for an immediate stop.
-* **Pace** is acceleration on a log scale: every nudge changes the feel by the same amount. At zero the machine slows to a halt and holds in place; nudge it up and it continues.
-* **Depth** is the stroke length, in millimetres or inches (tap the unit to switch). The ruler shows the live position, with the current stroke tinted.
-* Changes apply while it runs.
+The machine's own stroke, with no script.
+
+* START homes first if it needs to, then runs. STOP slows it down over about a second and parks it at home. Press STOP again while it is slowing and it stops on the spot.
+* Depth is the stroke length. Drag the marker on the ruler. It reads in inches.
+* Pace is acceleration on a log scale, so each nudge changes the feel by about the same amount. At zero the machine slows to a halt and holds where it is.
+* The Now card shows where the carriage is, how long this run has gone, the stroke count and strokes per minute.
+
+Changes apply while it runs.
 
 ## Light
 
-Modes for the clover on the lid: status (follows the machine), solid, breathe, pulse, heart, rainbow, candle, off, with a colour wheel and brightness. The small clover in the app header mirrors the real one.
+Modes for the clover on the lid: Status (the machine's own colors: blue while getting ready, green when ready, red for a problem), Solid, Breathe, Pulse, Heartbeat, Rainbow, Candle and Off. The wheel sets the color, Glow the brightness and Tempo the speed of the moving modes.
 
 ## Music
 
-Music mode drives Pace and Depth from the beat and loudness of what your phone hears. It uses the phone's microphone (the machine has no useful ear of its own; it mostly hears itself), so the phone can sit across the room from the noise.
+LISTEN drives the machine from the beat and loudness of what the phone hears. The phone's microphone does the listening, so it can sit away from the machine's own noise.
 
-A plain web page cannot use the phone's microphone from a plain `http://` address; browsers only allow that on secure pages. So the Music tab works inside cLOVER app for Android, a small shell that loads this same page and holds the microphone permission. When you open the Music tab in a browser it tells you this and offers the download. cLOVER app is an APK from the project's releases page; Android will ask you to allow installs from that source once.
+Music has its own depth range and pace range, set on this tab. Quiet passages ride shallow and loud ones ride deep; every beat kicks the pace up and it settles back until the next one. Presets (Gentle, Groove, Drop) set all of it at once. When the music stops it can settle to the bottom of both ranges or pause where it is.
 
-Everything else in the app works the same in the browser and in cLOVER app. There is one page, served by the machine; cLOVER app never goes out of date.
+A browser won't let a page on a plain `http://` address use the microphone. So on Android, Music runs inside the cLOVER app, which loads this same page with the microphone allowed. The tab says so and links the app when you open it in a browser. Music isn't available on iPhone or in a computer browser yet.
 
-iPhone users: the Music tab needs cLOVER app for Android for now.
+## Scene
 
-## Duet
+Scene plays a video and the machine follows its funscript.
 
-Duet makes cLOVER follow a script while a video plays. The scripts are funscripts, the format the whole toy scripting community shares, and the free ones live on EroScripts.
+On a computer it needs the cLOVER extension in Chrome or Edge. The Scene tab detects that and offers the installer when it is missing. Click it, open the downloaded file, then do the three steps it shows (Chrome only allows this by hand: Developer mode, Load unpacked, paste and Enter). Come back and Scene opens. The extension's own guide is in [`chrome/cLOVER extension/README.md`](../chrome/cLOVER%20extension/README.md).
 
-### On the computer: cLOVER Duet for Chrome
+What Scene does on a computer:
 
-`release\chrome\cLOVER Duet\` is a Chrome extension (load it unpacked, see its README). Its page browses the free scripts on EroScripts: sort chips, tag chips and a search box that all combine, endless scroll, and every card is a post with a script file. Click a card and the script loads, the video plays inside the page (directly when the host allows it, otherwise in the host's own player inside the page), and FOLLOW arms itself when the video starts. Videos behind a paywall are never opened for you; the script still loads so you can play your own copy with Local files.
+* Browses the free scripts on EroScripts with sort, tags, search and filters. Each card shows the script's length and a strip colored by intensity.
+* Plays the video inside the page, either directly or in the host site's own player. Videos on file hosts such as Mega and Gofile are downloaded by you and picked from disk.
+* FOLLOW arms itself when the video starts. The machine eases in from wherever it is, waits through pauses and buffering, and follows other playback speeds.
+* Max depth (in Settings) is how deep the script goes, measured from home. The script's full stroke plays between home and that point. You set where it starts by where you sit.
+* By default every stroke is played at the script's real depth and speed. Auto depth (off by default) makes strokes shallower when they need more speed than the machine has, and trims a little more depth whenever the home sensor sees the belt slipping. It never changes your Max depth.
+* Intensity, HOLD, warm up, bookmarks, chapters, a queue and shuffle are in the player and its settings.
 
-Settings on that page hold the depth range in inches (the two ends a script runs between, kept on the machine), the script direction (which end of the script is home, the same thing FLIP does), the timing lead and the machine address. When FOLLOW starts, the first second and a half eases the machine from where it stands into the script, so nothing lurches. STOP stops the machine.
+On Android, the Scene tab inside the cLOVER app currently has the older video reader, which follows the motion bar burned into trainer videos. The script browser and player will come to the app later. Scene isn't available on iPhone.
 
-### On the phone
+## The account menu
 
-The cLOVER app's Duet tab still carries the older graph reader (it watches a trainer video's burned in motion bar). The browse and script player above is the way forward and will come to the app next.
+Tap the round icon at the top right.
 
-## Developer page
+### Lock
 
-`/dev` has the raw controls (speed, acceleration, stroke, jog in 0.01 to 100 mm steps, set zero, flip direction, travel test), the hall sensor light, the microphone meter, the Wi-Fi forget button and the counters (strokes, slip fixes, idle time). It is linked from the bottom of the Ride tab.
+Off by default, so anyone on your Wi-Fi can control the machine. Set a password and only phones and computers that have signed in can. STOP always works for everyone. While the lock is on, other players (TCode, below) are only accepted from a device that has signed in. If you forget the password, hold the board's BOOT button for 5 seconds; that removes the lock and keeps everything else.
+
+### Updates
+
+Check for updates looks at this project's repository on GitHub. If there is newer firmware, Install on cLOVER downloads it and sends it to the machine. A newer extension or app can be downloaded from the same place. Pages also check every 12 hours and put a green dot on the icon when something is new. The phone or computer needs internet for this.
+
+### Machine
+
+* Stop when no controller: Ride and Music stop gently if no phone or computer has been connected for 10 seconds. On by default.
+* Update from a file: send a firmware `.bin` you downloaded.
+* Go back to the previous version: restart on the firmware that ran before the last update. A new firmware also does this by itself if it fails to start within its 20 second trial.
+* Allow a firmware update: opens a 5 minute window for an update sent from a computer while the lock is on.
+* Wi-Fi network: forgets the network and restarts as the `cLOVER setup` hotspot.
+* Other players: lets MultiFunPlayer, XTPlayer and similar players drive the machine over TCode (UDP or TCP port 8000, axis L0), between home and the same Max depth. Off by default.
+* Factory reset: forgets Wi-Fi and every setting and restarts into setup. The firmware stays.
+
+### Machine limits
+
+Top speed and acceleration for the machine itself. Standard is 47 in/s and 2.0 g, which is how it ships. You can raise them to 79 in/s and 6.1 g so hard scripts keep more of their depth. Past what your motor can pull under load, the belt slips; Scene's Auto depth can catch that. Back to standard resets both.
+
+### Developer page
+
+Raw controls and diagnostics: speed, acceleration, stroke, jog, set zero, flip direction, the hall sensor light, the microphone meter and the counters (strokes, slip fixes, idle time).
+
+## When something is wrong
+
+The status line above the tabs says what the machine is doing. If it says it can't reach cLOVER, check that the machine has power and that your phone or computer is on the same Wi-Fi. If it says too many cLOVER pages are open, close one; the board accepts twelve at a time, and a page left in the background lets go of its connection after a minute.

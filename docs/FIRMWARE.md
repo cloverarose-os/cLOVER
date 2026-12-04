@@ -1,77 +1,111 @@
 # Firmware
 
-Arduino sketch for the ESP32-S3 in `firmware/cLOVER/` (`cLOVER.ino` plus `pages.h`, which holds the served pages, and the icon and logo headers). Version 0.9.0 is the release build. It serves the app, drives the motor, homes on the hall sensor and updates itself over Wi-Fi.
+The Arduino sketch for the ESP32-S3 is in [`firmware/cLOVER/`](../firmware/cLOVER/). It serves the app, drives the motor, homes on the hall sensor, and updates itself over Wi-Fi. A built file ready to flash sits next to it in [`firmware/`](../firmware/).
 
-## What you need
+| File | What it is |
+|---|---|
+| `cLOVER.ino` | the sketch |
+| `pages.h` | the pages the board serves (the app page is also kept as `page_app.html` for editing) |
+| `ext_dl.h` | the browser extension and its Windows installer, stored as bytes so the board can hand them out |
+| `icons.h`, `logo.h` | app icons and the clover logo |
+| `partitions.csv` | the flash layout: two 6.25 MB app slots, so an update always has the previous version to fall back to |
 
-* Arduino CLI (or the Arduino IDE 2.x) with the `esp32:esp32` core, version 3.x or 4.x
-* Library: WebSockets by Markus Sattler (2.7 or later)
-* A USB-C cable to the board's native USB port, once
+## Building it
 
-## Build
-
-The sketch folder contains `partitions.csv`, which lays out the 16 MB flash as two 6.25 MB app slots (for over the air updates) plus a 3.4 MB file system. The FQBN below selects it.
+You need Arduino CLI (or the Arduino IDE 2.x) with the `esp32:esp32` core 3.x or 4.x, and the WebSockets library by Markus Sattler, 2.7 or later.
 
 ```
 arduino-cli compile \
   --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PartitionScheme=custom \
+  --build-property compiler.cpp.extra_flags=-DWEBSOCKETS_SERVER_CLIENT_MAX=12 \
   --output-dir build \
   cLOVER
 ```
 
-A full build takes 5 to 10 minutes the first time, about 2 minutes after that.
+The extra flag lets twelve pages connect at once instead of the library's five. The first build takes 5 to 10 minutes, later ones about 2.
 
-## First flash (USB)
+If you change the extension, rebuild `ext_dl.h` from it before building the firmware, or the board will keep handing out the old one.
+
+## First flash, over USB
+
+You only do this once.
 
 1. Clear the machine. The board homes as soon as it boots, which moves the rod.
-2. Connect USB. Hold BOOT, tap RST, release BOOT. The board shows up as a serial port.
+2. Connect USB to the board's native USB port. Hold BOOT, tap RST, release BOOT.
 3. `arduino-cli upload --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PartitionScheme=custom -p <port> --input-dir build cLOVER`
-4. Tap RST. Disconnect USB once it is running; the board is powered from the buck.
+4. Tap RST. Unplug USB once it is running; the board is powered from the buck converter.
 
 ## Joining your Wi-Fi
 
-On first boot (or whenever it cannot join its saved network within 20 seconds) the board starts its own hotspot:
+On first boot, or whenever it can't join its saved network, the board starts its own open hotspot called `cLOVER setup`. Join it on your phone and the setup page opens by itself (if it doesn't, go to `http://192.168.4.1/`). Pick your network, type the password and save. The board restarts and joins it, and answers at `http://clover.local/` from then on.
 
-* Network name: `cLOVER setup` (open, no password)
-* Open it on your phone; the setup page appears by itself (if it does not, browse to `http://192.168.4.1/`).
-* Pick your home network, type the password, save. The board restarts and joins it.
+While it sits in setup mode with nobody joined to the hotspot, it tries the saved network again every minute, so a router that was only restarting doesn't strand it.
 
-From then on it answers at `http://clover.local/`. If your phone cannot resolve `.local` names (some Android versions cannot), find the address in your router's client list or on the setup page, and bookmark it. The setup hotspot comes back on the next power up if the saved network is not there, and the developer page has a "forget Wi-Fi" button that clears the saved network and restarts.
+Nothing about your network leaves the board.
 
-Nothing about your network is stored anywhere but in the board's own flash.
+## Updating
 
-## Updating over Wi-Fi
+The easy way is from the app: account icon, Check for updates. Other ways:
 
-From the folder with the new `build/cLOVER.ino.bin`:
+* Account icon, Update from a file, and pick a `.bin`.
+* From a computer: `curl -F "fw=@build/cLOVER.ino.bin" http://clover.local/update`. If the owner lock is on, open "Allow a firmware update" in the account menu first, or send the session key in an `X-Clover-Key` header.
 
-```
-curl -F "fw=@build/cLOVER.ino.bin" http://clover.local/update
-```
+Updates are refused while the machine is moving. A new firmware starts on trial: it has to run for 20 seconds with its network up before the board keeps it. If it crashes or hangs first, the board starts the previous version again. "Go back to the previous version" in the account menu does the same on request.
 
-It replies `update ok, restarting` and homes on the way back up. Clear the machine first.
-
-## Pages and API
-
-| URL | What |
-|---|---|
-| `/` | the app (Ride, Light, Music tabs) |
-| `/dev` | developer page: speed, acceleration, stroke, jog, zero, flip, hall light, mic meter, LED wheel, forget Wi-Fi |
-| `/api/state` | JSON of everything |
-| `ws://<board>:81/` | live state at 20 Hz, and the command channel the app uses |
-| `/update` | OTA endpoint (POST a `.bin` as form field `fw`) |
-
-Commands over the socket (plain text): `run`, `stop` (soft, a second `stop` is immediate), `halt`, `off`, `home`, `set a=<accel> d=<depth mm>`, `led m=<mode> r= g= b= s= v=`, `music on` / `music off`, `mset ... src=<0|1>` (music source: 0 machine mic, 1 phone), `mfeed l=<0..100> b=<0|1> t=<bpm>` (beat and loudness from the phone, about 20 times a second; the board decays the beat envelope itself and treats 1.5 s of silence as the phone having stopped), `track on` / `track off` / `track p=<mm>` (Duet: position targets from the app, up to about 15 a second; the carriage follows them with the current Pace as its acceleration and holds still if no target arrives for 1.5 s; `track off` or STOP eases it home).
+The machine homes after every update. Clear it first.
 
 ## How homing works
 
-Zero is the edge where the hall sensor releases, found moving forward at 3 mm/s, debounced over 8 steps. It is the same edge every time, so hysteresis does not shift it. On boot the firmware walks back until the sensor comes on, backs into the zone, checks the sensor holds, then creeps forward to the edge. Travel is limited to 223.5 mm from there.
+Zero is the edge where the hall sensor turns off, found moving forward at 3 mm/s and debounced over 8 steps. Using the same edge every time keeps the sensor's hysteresis out of the reading. On boot the firmware walks back until the sensor turns on, checks that it holds, then creeps forward to the edge. Travel is limited to 223.5 mm from there.
 
-While running, once the count is past 1.5 mm the sensor must be off. If it reads on, the belt has slipped backward: the count is pulled back 0.5 mm, once per move, until it agrees again. The counters `slip_fixes` and `slip_mm` on the developer page tell you whether that is happening.
+While running, the sensor must be off once the count is past 1.5 mm. If it reads on, the belt has slipped backward, and the count is pulled back 0.5 mm per move until the two agree. Each time the carriage comes to rest at home the firmware also looks for the sensor edge just behind zero. If it isn't within 2 mm, the count has drifted, and the machine homes again. `slip_fixes`, `edge_mm` and `drift_events` in `/api/state` show how often that happens.
 
-## Constants you might tune
+## Safety layers in the firmware
 
-In the sketch, near the top: `SPEED_MAX` 1200, `ACCEL_MAX` 20000, `ACCEL_MIN` 50, `TRAVEL_MM` 223.5, `STEPS_PER_MM` 26.667 (1600 pulses per rev on a 30T GT2 pulley), `IDLE_OFF_MS` 600000 (10 minutes), `HOME_CHECK_MM` 1.5, `SLIP_NUDGE_MM` 0.5, `HALL_DEBOUNCE_STEPS` 8. If you change the pulley or the driver's microstep setting, change `STEPS_PER_MM` to match.
+* A script or TCode target can never go past the deep end of the depth range set on the board, and the follower slows in time so it can't carry speed past it either.
+* If targets stop arriving for 1.5 s, the carriage eases to rest instead of braking hard.
+* The first TCode move after a silence is limited to 150 mm/s, and later moves to 1000 mm/s, so a player that jumps doesn't slam the carriage.
+* Ride and Music stop gently when no controller has been seen for 10 seconds (can be turned off).
+* Targets that aren't numbers are refused.
+* The driver switches off after 10 minutes without motion.
+
+## Pages and API
+
+| Address | What |
+|---|---|
+| `/` | the app |
+| `/dev` | the developer page |
+| `/api/state` | everything as JSON |
+| `ws://<board>:81/` | live state about 25 times a second, and the command channel |
+| `/cmd?q=<command>` | the same commands over plain HTTP |
+| `/update` | firmware upload (POST, form field `fw`) |
+| `/rollback` | go back to the previous firmware (POST) |
+| `/factory` | factory reset (POST) |
+| `/auth/state`, `/auth/login`, `/auth/set`, `/auth/off` | the owner lock |
+| `/clover-extension.cmd`, `/clover-extension.zip` | the browser extension |
+| UDP or TCP port 8000 | TCode, when Other players is on |
+
+While the owner lock is on, everything that changes something needs the session key, either in an `X-Clover-Key` header, a `k=` argument, or `auth <key>` sent once on the socket. `stop` and `halt` always work. Requests carrying another website's Origin are refused.
+
+Socket and `/cmd` commands, as plain text:
+
+| Command | What it does |
+|---|---|
+| `run`, `stop`, `halt`, `off`, `home` | start, ease to a stop (a second `stop` stops at once), stop at once, driver off, home |
+| `set a=<accel> d=<depth mm>` | Ride's pace and depth |
+| `led m=<mode> r= g= b= s= v=` | the light |
+| `music on`, `music off`, `mset ...`, `mfeed l= b= t=` | Music, its settings, and the beat and loudness the phone sends about 20 times a second |
+| `track on`, `track off`, `track t=<mm,...> dt=<ms>` | the script follower: a short path of positions spaced `dt` apart, refreshed about ten times a second |
+| `dset dh=<mm>` | Max depth for scripts and TCode (the shallow end is always home) |
+| `tcode on`, `tcode off`, `inv=1` | Other players, and swapping their ends |
+| `guard on`, `guard off` | stop when no controller is connected |
+| `lim v=<mm/s> a=<mm/s²>` | machine limits (standard 1200 and 20000, up to 2000 and 60000) |
+| `updwin` | open the 5 minute update window |
+
+## Constants you might change
+
+Near the top of the sketch: `TRAVEL_MM` 223.5, `STEPS_PER_MM` 26.667 (1600 pulses per revolution on a 30 tooth GT2 pulley), `IDLE_OFF_MS` 10 minutes, `HOME_CHECK_MM` 1.5, `SLIP_NUDGE_MM` 0.5, `HALL_DEBOUNCE_STEPS` 8, and `LIM_V_TOP` and `LIM_A_TOP`, the most the machine limits can be raised to. If you change the pulley or the driver's microstep setting, change `STEPS_PER_MM` to match.
 
 ## Pins
 
-STEP 39, DIR 40, EN 41 (high = disabled), HALL 7, onboard RGB LED, I2S mic SCK 4, WS 5, SD 6. GPIO 35, 36 and 37 are used by the PSRAM; do not reuse them.
+STEP 39, DIR 40, EN 41 (high turns the driver off), hall sensor 7, the board's own RGB LED, I2S microphone SCK 4, WS 5, SD 6. GPIO 35, 36 and 37 belong to the PSRAM; don't reuse them.
