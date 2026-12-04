@@ -81,14 +81,13 @@
     <div id="nscript" class="val">none loaded</div>
   </div>
   <div class="nowmid">
-    <div class="gauge"><div class="range" id="grange"></div><div class="pos" id="gpos"></div><div class="tgt" id="gtgt"></div></div>
-    <div class="gaugelabels"><span>home</span><span id="gdepth">depth range</span><span>deep</span></div>
+    <div class="gauge" id="gauge" title="drag to set how deep a script goes"><div class="ticks" id="gticks"></div><div class="range" id="grange"></div><div class="pos" id="gpos"></div><div class="tgt" id="gtgt"></div><div class="cap" id="gcap"><i></i></div></div>
+    <div class="gaugelabels"><span>home</span><span id="gdepth">max depth</span><span>8.8 in</span></div>
   </div>
   <div class="nowright">
     <button id="follow" class="big" disabled>FOLLOW</button>
     <button id="minus" class="ghost" title="read earlier">−</button><span id="sync">0 ms</span><button id="plus" class="ghost" title="read further ahead">+</button>
     <button id="flip" class="ghost" title="swap which end of the script is home">FLIP</button>
-    <button id="inten" class="ghost" title="intensity: how much of your depth range the script uses">100%</button>
     <button id="hold" class="ghost" title="the machine waits where it is while the video plays on (or hold H)">HOLD</button>
     <button id="stop" class="stop">STOP</button>
   </div>
@@ -130,8 +129,8 @@
     <section>
       <h4>Script direction</h4>
       <p class="hint">Which end of the script is home. Same as FLIP, and remembered.</p>
-      <div class="rowf"><label class="radio"><input type="radio" name="sdir" value="deep"> 0 is deep, 100 is home (the usual way)</label></div>
-      <div class="rowf"><label class="radio"><input type="radio" name="sdir" value="home"> 0 is home, 100 is deep</label></div>
+      <div class="rowf"><label class="radio"><input type="radio" name="sdir" value="home"> 0 is home, 100 is deep (the usual way)</label></div>
+      <div class="rowf"><label class="radio"><input type="radio" name="sdir" value="deep"> 0 is deep, 100 is home</label></div>
     </section>
     <section>
       <h4>Motion</h4>
@@ -176,7 +175,7 @@
   </div>
 </aside>
 
-<div id="ipop" class="ratepop ipop hidden"><span class="hint">intensity</span><input id="islider" type="range" min="20" max="100" step="5" value="100"><span id="ival">100%</span><button id="ireset" class="ghost">100%</button></div>
+
 <div id="toast"></div>
 <script src="app.js"></script>
 </body>

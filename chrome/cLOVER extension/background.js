@@ -7,7 +7,7 @@ const S = {
   board: { p: 0, tk: [0, 0], dk: [0, 223.5], m: '', hm: 0, en: 0 },
   script: null,           // { name, actions: [{at,pos}] sorted, duration }
   scriptName: '',
-  invert: false,          // false: script 0 = deep, 100 = home (the stroker convention). true: swapped. FLIP toggles it and it is remembered
+  invert: false,          // false: script 0 = home, 100 = deep (checked on the machine, 2026-12-04). true: swapped. FLIP toggles it and it is remembered
   syncMs: 0,              // user nudge
   baseLatencyMs: 0,       // how far ahead of the video clock targets are read. Measured on cLOVER (2026-12-04): the board's own feed forward
                            // already keeps it about 20 ms behind its targets, and the picture trails the video clock by a frame or two, so 0 lines up
@@ -117,7 +117,7 @@ function shrinkCheck() {
   if (S.shrink && R > 0) {
     const T = []; for (let i = 0; i < a.length; i++) if (a[i].turn) T.push(i);
     const k = S.smooth ? Math.PI / 2 : 1;                          // a sine eased stroke peaks at pi/2 times its average speed
-    const deeper = (x, y) => S.invert ? x > y : x < y;           // script units: default 0 is deep
+    const deeper = (x, y) => S.invert ? x < y : x > y;           // script units: default 100 is deep
     for (let pass = 0; pass < 8; pass++) {
       let changed = false;
       for (let j = 1; j < T.length; j++) {
@@ -138,7 +138,7 @@ function shrinkCheck() {
 }
 // Where the script wants to be at ms, in script units. Before the first action the machine rests at home and only glides
 // to the first point in the 800 ms before it, so a script whose first point is mid stroke never drags the carriage there early.
-const homePos = () => S.invert ? 0 : 100;
+const homePos = () => S.invert ? 100 : 0;
 function targetPos(ms) {
   const a = S.script?.actions; if (!a || !a.length) return null;
   const first = a[0];
@@ -159,7 +159,7 @@ function targetPos(ms) {
 }
 function toMm(pos) {   // script 0..100 -> mm inside the Duet depth range
   const [lo, hi] = S.board.dk || [0, 223.5];
-  const travel = (S.invert ? pos / 100 : (100 - pos) / 100) * effInten();      // default: 100 = home; intensity shortens toward the home end
+  const travel = (S.invert ? (100 - pos) / 100 : pos / 100) * effInten();      // default: 0 = home, 100 = deep; warm up and HOLD drop shorten toward home
   const mm = lo + travel * (hi - lo);
   return Math.max(Math.min(lo, hi), Math.min(Math.max(lo, hi), mm));
 }
@@ -329,7 +329,7 @@ chrome.runtime.onConnect.addListener(port => {
       case 'sync': if (Math.abs((m.ms | 0) - S.syncMs) > 150) reblend(); S.syncMs = Math.max(-2000, Math.min(2000, m.ms | 0)); if (S.scriptName) S.syncBy[S.scriptName] = S.syncMs; chrome.storage.local.set({ syncMs: S.syncMs, syncBy: S.syncBy }); broadcast({ type: 'state', state: pubState() }); break;
       case 'hold': if (S.hold && !m.on && S.holdDrop > 0) { reblend(); S.dropMul = Math.max(0.2, S.dropMul * (1 - S.holdDrop / 100)); } S.hold = !!m.on; if (!S.hold) { S.holdAt = 0; S.holdFrom = null; S.followAt = 0; S.stopped = false; } tick(); broadcast({ type: 'state', state: pubState() }); break;
       case 'tune': if (m.maxSpeed != null || m.smooth != null || m.shrink != null || m.fillGaps != null || m.inten != null || m.style) reblend();
-        if (m.inten != null) S.inten = Math.max(0.2, Math.min(1, +m.inten || 1)); if (m.warmMin != null) S.warmMin = Math.max(0, Math.min(30, +m.warmMin || 0)); if (m.holdDrop != null) S.holdDrop = Math.max(0, Math.min(50, +m.holdDrop || 0));
+         if (m.warmMin != null) S.warmMin = Math.max(0, Math.min(30, +m.warmMin || 0)); if (m.holdDrop != null) S.holdDrop = Math.max(0, Math.min(50, +m.holdDrop || 0));
         if (m.style) { S.style = ['smooth', 'straight', 'step'].includes(m.style) ? m.style : 'smooth'; S.smooth = S.style === 'smooth'; } else if (m.smooth != null) S.style = m.smooth ? 'smooth' : 'straight'; if (m.maxSpeed != null) S.maxSpeed = Math.max(0, +m.maxSpeed || 0); if (m.smooth != null) S.smooth = !!m.smooth; if (m.fillGaps != null) S.fillGaps = !!m.fillGaps; if (m.shrink != null) { S.shrink = !!m.shrink; if (!S.shrink) S.autoTrim = 0; } if (m.holdMode) S.holdMode = ['still', 'tease', 'home'].includes(m.holdMode) ? m.holdMode : 'still'; chrome.storage.local.set({ maxSpeed: S.maxSpeed, smooth: S.smooth, fillGaps: S.fillGaps, autoDepth: S.shrink, holdMode: S.holdMode, inten: S.inten, warmMin: S.warmMin, holdDrop: S.holdDrop, style: S.style }); shrinkCheck(); broadcast({ type: 'state', state: pubState() }); break;
       case 'invert': if (S.invert !== !!m.on) reblend(); S.invert = !!m.on; chrome.storage.local.set({ invert: S.invert }); broadcast({ type: 'state', state: pubState() }); break;
       case 'host': S.host = m.host || 'clover.local'; chrome.storage.local.set({ host: S.host }); try { S.ws?.close(); } catch (_) {} connect(); break;
@@ -382,7 +382,7 @@ chrome.storage.local.remove('devBridgeUntil');   // no test bridge in this build
 chrome.action.onClicked.addListener(() => { chrome.tabs.create({ url: S.wsOk ? `http://${S.host || 'clover.local'}/#scene` : chrome.runtime.getURL('app.html') }); });
 // the app page reloads the extension when its files are newer than the loaded manifest; bring the page back afterwards
 chrome.storage.local.get('reopenAfterReload').then(v => { if (v.reopenAfterReload) { chrome.storage.local.remove('reopenAfterReload'); chrome.tabs.create({ url: v.reopenAfterReload, active: true }); } });
-chrome.storage.local.get(['host', 'invert', 'syncMs', 'baseLatencyMs', 'dirV', 'maxSpeed', 'smooth', 'syncBy', 'fillGaps', 'leadV', 'autoDepth', 'holdMode', 'inten', 'warmMin', 'holdDrop', 'style', 'boardKey']).then(v => { if (v.inten) S.inten = v.inten; if (v.warmMin) S.warmMin = v.warmMin; if (v.holdDrop) S.holdDrop = v.holdDrop; if (v.style) S.style = v.style; if (v.boardKey) S.boardKey = v.boardKey; if (v.autoDepth != null) S.shrink = !!v.autoDepth; if (v.holdMode) S.holdMode = v.holdMode; if (v.leadV !== 2) { v.baseLatencyMs = 0; chrome.storage.local.set({ baseLatencyMs: 0, leadV: 2 }); } if (v.fillGaps != null) S.fillGaps = !!v.fillGaps; if (v.maxSpeed != null) S.maxSpeed = v.maxSpeed; if (v.smooth != null) S.smooth = !!v.smooth; if (!v.style) S.style = S.smooth ? 'smooth' : 'straight'; S.smooth = S.style === 'smooth'; if (v.syncBy) S.syncBy = v.syncBy; if (v.host) S.host = v.host; if (v.dirV === 2 && v.invert != null) S.invert = !!v.invert; else { S.invert = false; chrome.storage.local.set({ invert: false, dirV: 2 }); } if (v.syncMs != null) S.syncMs = v.syncMs; if (v.baseLatencyMs != null) S.baseLatencyMs = v.baseLatencyMs; connect(); });
+chrome.storage.local.get(['host', 'invert', 'syncMs', 'baseLatencyMs', 'dirV', 'maxSpeed', 'smooth', 'syncBy', 'fillGaps', 'leadV', 'autoDepth', 'holdMode', 'inten', 'warmMin', 'holdDrop', 'style', 'boardKey']).then(v => {  if (v.warmMin) S.warmMin = v.warmMin; if (v.holdDrop) S.holdDrop = v.holdDrop; if (v.style) S.style = v.style; if (v.boardKey) S.boardKey = v.boardKey; if (v.autoDepth != null) S.shrink = !!v.autoDepth; if (v.holdMode) S.holdMode = v.holdMode; if (v.leadV !== 2) { v.baseLatencyMs = 0; chrome.storage.local.set({ baseLatencyMs: 0, leadV: 2 }); } if (v.fillGaps != null) S.fillGaps = !!v.fillGaps; if (v.maxSpeed != null) S.maxSpeed = v.maxSpeed; if (v.smooth != null) S.smooth = !!v.smooth; if (!v.style) S.style = S.smooth ? 'smooth' : 'straight'; S.smooth = S.style === 'smooth'; if (v.syncBy) S.syncBy = v.syncBy; if (v.host) S.host = v.host; if (v.dirV === 3 && v.invert != null) S.invert = !!v.invert; else { S.invert = false; chrome.storage.local.set({ invert: false, dirV: 3 }); } if (v.syncMs != null) S.syncMs = v.syncMs; if (v.baseLatencyMs != null) S.baseLatencyMs = v.baseLatencyMs; connect(); });
 // keep the worker alive while something is connected (the clock traffic does this on its own while a video plays)
 chrome.alarms.create('keepalive', { periodInMinutes: 0.4 });
 chrome.alarms.onAlarm.addListener(() => { if (!S.wsOk) connect(); });

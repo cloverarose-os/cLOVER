@@ -55,15 +55,15 @@ After a file update the page reloads the extension itself the next time it opens
 - If cLOVER restarts, or is stopped on the machine itself, FOLLOW turns off and a note says so. It never re-arms (and re-homes) by itself.
 - Script values outside 0 to 100 (broken files) are clamped, so nothing can reach past your depth range.
 - STOP once: stop following and ease home. STOP again within 4 seconds: halt right where it is. When it is sitting still away from home, the button reads HOME.
-- The percent button next to HOLD is intensity: it opens a slider that scales how much of your depth range the script uses, while it plays. Warm up (Settings) starts each video at 30 percent and grows to full over the minutes you set; "after each HOLD, lower by" takes a little off every time you hold.
+- The bar in the control strip is your Max depth. Drag anywhere on it, or the pink handle, to set how deep a script goes; the inch marks show where you are capping it, and cLOVER takes the new depth when you let go (it glides over to it while playing). Warm up (Settings) starts each video at 30 percent of that depth and grows to full over the minutes you set; "after each HOLD, lower by" takes a little off every time you hold.
 - Motion style (Settings, Motion): Smooth (rounded turns), Straight (plain lines between points), Step (jumps to each point; hard).
 - HOLD (or hold H): while the video keeps playing, the machine waits where it is, keeps a slow short tease stroke going, or eases back home (Settings, HOLD). Let go and it eases back into the script.
 - By default cLOVER plays every stroke at the script's full depth and speed, between home and your Max depth.
 - Auto depth (Settings, Motion; off by default): a stroke that needs more speed than the machine has is made shallower so it stays in time, and if the home sensor sees the belt slipping the deep end is trimmed 4 percent at a time (up to 60) until it stops; 45 quiet seconds give 2 percent back. Your Max depth is never changed. The control bar shows how much it is holding back.
 - Other players (Settings): lets MultiFunPlayer, XTPlayer and the like drive cLOVER over TCode (UDP or TCP port 8000, axis L0), between home and the same Max depth. Off by default. cLOVER has to be homed first, and this page takes over while it is following. Needs firmware 0.11.
-- The board itself never lets a Duet or TCode target go past the deep end of your depth range (firmware 0.11), and if targets stop arriving it eases to rest instead of braking hard.
+- The board itself never lets a script or TCode target go past your Max depth, and if targets stop arriving it eases to rest instead of braking hard.
 - Nothing moves while the video buffers, and a faster or slower playback speed is followed.
-- FLIP swaps which end of the script is home (saved). FLIP, a new depth range, top speed or smoothing while it plays glide over 1.5 seconds instead of jumping.
+- Script 0 is home and 100 is deep. FLIP swaps that if a script plays upside down (saved). FLIP, a new Max depth, top speed or smoothing while it plays glide over 1.5 seconds instead of jumping.
 - A script file marked "inverted" by its author is flipped back automatically. − and + nudge timing, remembered per script.
 - Settings save as you change them; there are no Apply buttons except for the machine address.
 - Settings: Max depth in inches (a script plays between home and this point; kept on the machine; needs firmware 0.15), top speed in inches per second (a comfort cap), smooth reversals (on: rounded turns at each end of a stroke), fill long pauses (off: a slow stroke through gaps over 5 seconds), script direction, lead, hidden posts, machine address.

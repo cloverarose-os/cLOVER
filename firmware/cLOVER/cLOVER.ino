@@ -30,6 +30,8 @@
 // v0.15.1: the app page checks the project's version file on GitHub (Check for updates, and quietly every 12 hours) and
 // installs a newer firmware straight from there; a green dot on the account icon says something new is out.
 // v0.15.2: same as 0.15.1; the first update installed from GitHub by the page itself (end to end check).
+// v0.15.3: script direction checked on the machine: script 0 is home and 100 is deep, so TCode L0 0 is now home and 9999
+// is Max depth (was the other way). Carries extension 0.13.0 (depth gauge is the Max depth control, intensity removed).
 // Build with: --build-property "compiler.cpp.extra_flags=-DWEBSOCKETS_SERVER_CLIENT_MAX=12" (12 live pages instead of 5).
 // ESP32-S3 DevKitC. STEP 39, DIR 40, EN 41 straight to the DM542TE (no level shifter). HOME 7 (hall sensor, LOW = magnet).
 // Motion: 30T GT2 pulley = 60 mm per turn, driver at 1600 pulses/rev -> 26.667 steps/mm.
@@ -52,7 +54,7 @@
 #include "icons.h"
 #include "logo.h"
 
-#define FW_VERSION "0.15.2"
+#define FW_VERSION "0.15.3"
 // Homing (v0.4): zero = the point where the hall sensor stops seeing the magnet when moving FORWARD
 // (measured 4.5 to 5 mm in front of the rear hard stop). Behind zero the sensor is on.
 // Power up: driver on, find that edge, sit at 0. While running, if the sensor is on when the
@@ -116,7 +118,7 @@ volatile uint32_t trackMs = 0;             // last target or trajectory received
 const uint32_t TRACK_STALE_MS = 1500;      // nothing new for this long: hold still
 const float STALE_DECEL = 3000.0f;          // mm/s^2: how gently a stale target stream is brought to rest (about 0.3 g)
 // TCode (v0.11): other players (MultiFunPlayer, XTPlayer and the like) drive the Duet follower with L0 commands.
-volatile bool tcOn = false, tcInv = false;  // accepted at all (remembered); L0 1.0 = home end unless inverted
+volatile bool tcOn = false, tcInv = false;  // accepted at all (remembered); L0 0.0 = home end unless inverted
 volatile uint32_t tcMs = 0, appTrackMs = 0; // last TCode move, last trajectory from the cLOVER page (the page wins while it is sending)
 // Trajectory form: up to TRAJ_N positions at trajDt intervals from the moment of receipt. The follower
 // interpolates between them, so a phone sending 10 frames a second still gives a smooth target with a known
@@ -646,8 +648,8 @@ const char* doTrack(const char* q) {
 
 // ---------- TCode input (v0.11) ----------
 // L0 is the stroke axis: L0<digits> is a fraction (L05 = 0.5, L0999 = 0.999), I<ms> how long the move should take.
-// It drives the same Duet follower the page uses, inside the Duet depth range: 1.0 is the shallow end (home side), 0.0 the
-// deep end, as the players expect for a stroker. Off until "tcode on". It never homes the machine: if cLOVER is not homed
+// It drives the same Duet follower the page uses, between home and Max depth: 0.0 is home, 1.0 is Max depth
+// (the same direction as the extension's scripts, checked on the machine). Off until "tcode on". It never homes the machine: if cLOVER is not homed
 // it says so and waits. While the cLOVER page is sending its own trajectory (last 2 s), TCode is ignored.
 float trackNowMm() {   // where the follower's target is right now, in mm (same reading as trackLoop)
   if (!trackMode) return posMm();
@@ -670,7 +672,7 @@ void tcMove(float frac, int ms) {
     speedMm = limV; trackReq = true; lastMsg = "TCode";
   }
   frac = constrain(frac, 0.0f, 1.0f); if (tcInv) frac = 1.0f - frac;
-  float lo = duetLo, hi = duetHi, mm = lo + (1.0f - frac) * (hi - lo);
+  float lo = duetLo, hi = duetHi, mm = lo + frac * (hi - lo);   // 0.15.3: L0 0 is home, 9999 is Max depth (script 0 home, 100 deep)
   float from = trackNowMm();
   if (ms < 20) ms = 20;
   { // no slam: a move never asks for more than 1000 mm/s, and the first move after a silence (start, seek, resume) eases at 150 mm/s

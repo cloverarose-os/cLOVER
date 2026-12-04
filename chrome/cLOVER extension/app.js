@@ -1,7 +1,7 @@
 // cLOVER Duet, the browse screen. Everything listed here is a free script post on EroScripts that carries a .funscript file.
 // Click one: the script loads, the video plays right here (direct file where the host allows it, the host's own player
 // in a frame otherwise), and cLOVER follows.
-const APP_VERSION = '0.12.0';   // when the files on disk are newer than what Chrome loaded, reload the extension once and come back
+const APP_VERSION = '0.13.0';   // when the files on disk are newer than what Chrome loaded, reload the extension once and come back
 // Inside the board's cLOVER app (Scene tab) this page runs in a frame. Only a page from the local network may host it.
 const EMBED = window.top !== window;
 if (EMBED) { const host = (() => { try { return new URL(location.ancestorOrigins?.[0] || document.referrer || 'x:').hostname; } catch (_) { return ''; } })();
@@ -497,10 +497,6 @@ const myMarks = () => marks[markKey()] || [];
 function chapBtn() { const n = chapters.length + myMarks().length; $('#pchap').classList.toggle('hidden', !n); $('#pchap').textContent = chapters.length && myMarks().length ? `chapters and marks (${n})` : chapters.length ? `chapters (${n})` : `marks (${n})`; }
 $('#pmark').onclick = () => { const t = state?.clock?.t; if (!current || !(t >= 0)) return; const k = markKey(); (marks[k] = marks[k] || []).push({ t: Math.round(t * 10) / 10 }); marks[k].sort((a, b) => a.t - b.t); chrome.storage.local.set({ marks }); chapBtn(); toast('marked ' + fmtDur(t * 1000)); };
 // intensity: a small button that opens a slider (same pattern as video speed)
-$('#inten').onclick = e => { e.stopPropagation(); const p = $('#ipop'), r = $('#inten').getBoundingClientRect(); p.style.left = Math.max(8, r.left - 120) + 'px'; p.style.top = 'auto'; p.style.right = 'auto'; p.style.bottom = (innerHeight - r.top + 8) + 'px'; p.classList.toggle('hidden'); };
-$('#islider').oninput = () => { $('#ival').textContent = $('#islider').value + '%'; port.postMessage({ type: 'tune', inten: +$('#islider').value / 100 }); };
-$('#ireset').onclick = () => { $('#islider').value = 100; $('#islider').oninput(); };
-document.addEventListener('click', e => { if (!e.target.closest('#ipop, #inten')) $('#ipop').classList.add('hidden'); });
 setInterval(() => { if (current && !$('#player').classList.contains('hidden') && pv.src && !pv.classList.contains('hidden')) port.postMessage({ type: 'clock', t: pv.currentTime, paused: pv.paused || pv.ended, ended: pv.ended, waiting: pv.readyState < 3 || pv.seeking, rate: pv.playbackRate || 1, dur: pv.duration || 0, src: current.videoUrl || 'topic:' + current.topicId, title: current.title, depth: 0, area: 1e7, fromApp: true }); }, 100);
 function onClockResume(c) {
   if (!current || !c || c.paused || !c.t) return;
@@ -553,18 +549,28 @@ function renderLib() {
 
 // ---------- now bar ----------
 const T = 223.5;
+// the depth gauge is also the Max depth control: drag anywhere on it, the pink handle shows the cap, the board gets it on release
+(() => { const g = $('#gauge'); let tk = ''; for (let i = 0; i <= 8; i++) tk += `<b style="left:${i * 25.4 / T * 100}%"><em>${i}</em></b>`; $('#gticks').innerHTML = tk;
+  const inchAt = e => { const r = g.getBoundingClientRect(); return Math.max(0.2, Math.min(T / 25.4, Math.round(((e.clientX - r.left) / r.width) * T / 25.4 * 10) / 10)); };
+  let drag = false;
+  g.addEventListener('pointerdown', e => { if (!state?.wsOk) { toast('cLOVER is not connected'); return; } drag = true; g.setPointerCapture(e.pointerId); g.classList.add('drag'); window.capPreview = inchAt(e); renderNow(); });
+  g.addEventListener('pointermove', e => { if (!drag) return; window.capPreview = inchAt(e); renderNow(); });
+  const done = e => { if (!drag) return; drag = false; g.classList.remove('drag'); const v = window.capPreview; window.capHold = Date.now() + 1500; window.capPreview = null;
+    port.postMessage({ type: 'cmd', cmd: `dset dh=${(v * 25.4).toFixed(1)}` }); window.capSent = v; renderNow(); };
+  g.addEventListener('pointerup', done); g.addEventListener('pointercancel', done); })();
 function renderNow() {
   if (!state) return;
-  const b = state.board || {}; const tk = b.tk || [0, 0]; const dk = b.dk || [0, T];
+  const b = state.board || {}; const tk = b.tk || [0, 0]; let dk = b.dk || [0, T];
   const m = $('#machine'); m.classList.toggle('on', !!state.wsOk); m.classList.toggle('off', !state.wsOk); m.classList.toggle('live', tk[0] === 1);
   $('#mtext').textContent = !state.wsOk ? `cLOVER not reachable at ${state.host}` : tk[0] === 1 ? `following · ${Math.round(b.p)} mm` : tk[0] === 2 ? 'armed, waiting for the video' : (b.m || 'ready');
   $('#nscript').textContent = state.scriptName ? `${state.scriptName.replace(/\.funscript$/i, '')} · ${state.points} points · ${fmtDur(state.scriptDuration)}` : 'none loaded';
   $('#follow').disabled = !state.scriptName; $('#follow').textContent = state.follow ? 'FOLLOWING' : 'FOLLOW'; $('#follow').classList.toggle('on', !!state.follow);
-  $('#sync').textContent = (state.syncMs > 0 ? '+' : '') + state.syncMs + ' ms'; { const ei = Math.round((state.effInten ?? 1) * 100), ui = Math.round((state.inten ?? 1) * 100); $('#inten').textContent = ei + '%'; $('#inten').classList.toggle('on', ei < 100); $('#inten').title = ei !== ui ? `intensity ${ui}% set, ${ei}% right now (warm up or HOLD drops)` : 'intensity: how much of your depth range the script uses'; if ($('#ipop').classList.contains('hidden')) { $('#islider').value = ui; $('#ival').textContent = ui + '%'; } }
-  $('#hold').classList.toggle('on', !!state.hold); $('#hold').textContent = state.hold ? 'HOLDING' : 'HOLD'; $('#flip').classList.toggle('on', !!state.invert); $('#flip').title = state.invert ? 'script 0 = home (flipped). Click for the usual way' : 'script 0 = deep (usual). Click to flip';
-  $('#grange').style.left = (dk[0] / T * 100) + '%'; $('#grange').style.width = ((dk[1] - dk[0]) / T * 100) + '%';
+  $('#sync').textContent = (state.syncMs > 0 ? '+' : '') + state.syncMs + ' ms';
+  $('#hold').classList.toggle('on', !!state.hold); $('#hold').textContent = state.hold ? 'HOLDING' : 'HOLD'; $('#flip').classList.toggle('on', !!state.invert); $('#flip').title = state.invert ? 'flipped: script 0 = deep. Click for the usual way' : 'script 0 = home, 100 = deep (usual). Click to flip';
+  if (window.capPreview != null) dk = [0, window.capPreview * 25.4]; else if (window.capSent != null && Date.now() < (window.capHold || 0)) dk = [0, window.capSent * 25.4];
+  $('#grange').style.left = (dk[0] / T * 100) + '%'; $('#grange').style.width = ((dk[1] - dk[0]) / T * 100) + '%'; $('#gcap').style.left = (dk[1] / T * 100) + '%';
   $('#gpos').style.left = `calc(${(b.p || 0) / T * 100}% - 2px)`;
-  if (state.scriptPos != null && state.scriptName) { const travel = state.invert ? state.scriptPos / 100 : (100 - state.scriptPos) / 100; $('#gtgt').style.left = ((dk[0] + travel * (dk[1] - dk[0])) / T * 100) + '%'; $('#gtgt').style.display = ''; } else $('#gtgt').style.display = 'none';
+  if (state.scriptPos != null && state.scriptName) { const travel = state.invert ? (100 - state.scriptPos) / 100 : state.scriptPos / 100; $('#gtgt').style.left = ((dk[0] + travel * (dk[1] - dk[0])) / T * 100) + '%'; $('#gtgt').style.display = ''; } else $('#gtgt').style.display = 'none';
   $('#gdepth').textContent = `max depth ${(dk[1] / 25.4).toFixed(1)} in` + (state.autoTrim > 0 ? ` · auto depth holding back ${Math.round(state.autoTrim * 100)}%` : '');
 }
 $('#follow').onclick = () => { autoArm = false; port.postMessage({ type: 'follow', on: !state?.follow }); };
@@ -588,7 +594,7 @@ function renderSettings() {
   const dk = state.board?.dk || [0, T];
   if (!dirty.has('#sdhi')) $('#sdhi').value = (dk[1] / 25.4).toFixed(1);
   $('#sdnow').textContent = state.wsOk ? `cLOVER has ${(dk[1] / 25.4).toFixed(1)} in (${dk[1].toFixed(0)} mm of ${T} mm travel)` : 'cLOVER is not reachable; the range is kept on the machine';
-  document.querySelectorAll('input[name=sdir]').forEach(r => r.checked = r.value === (state.invert ? 'home' : 'deep'));
+  document.querySelectorAll('input[name=sdir]').forEach(r => r.checked = r.value === (state.invert ? 'deep' : 'home'));
   if (!dirty.has('#slead')) $('#slead').value = state.baseLatencyMs ?? 0;
   if (!dirty.has('#smax')) $('#smax').value = state.maxSpeed ? (state.maxSpeed / 25.4).toFixed(1) : '';
   $('#sshrink').checked = !!state.shrink; $('#sautonow').textContent = state.shrink && state.autoTrim > 0 ? `Right now it is holding back ${Math.round(state.autoTrim * 100)} percent.` : ''; document.querySelectorAll('input[name=shold]').forEach(r => r.checked = r.value === (state.holdMode || 'still'));
@@ -617,7 +623,7 @@ $('#sdapply').onclick = () => {
 document.querySelectorAll('input[name=shold]').forEach(r => r.onchange = () => { port.postMessage({ type: 'tune', holdMode: r.value }); toast({ still: 'HOLD waits where it is', tease: 'HOLD keeps a slow short tease stroke going', home: 'HOLD eases back home' }[r.value]); });
 const tcSend = () => { port.postMessage({ type: 'cmd', cmd: `tcode ${$('#stc').checked ? 'on' : 'off'} inv=${$('#stcinv').checked ? 1 : 0}` }); toast($('#stc').checked ? 'other players can drive cLOVER (TCode, port 8000)' : 'TCode off'); };
 $('#stc').onchange = tcSend; $('#stcinv').onchange = tcSend;
-document.querySelectorAll('input[name=sdir]').forEach(r => r.onchange = () => port.postMessage({ type: 'invert', on: r.value === 'home' }));
+document.querySelectorAll('input[name=sdir]').forEach(r => r.onchange = () => port.postMessage({ type: 'invert', on: r.value === 'deep' }));
 $('#smotionapply').onclick = () => { const ins = parseFloat($('#smax').value); const mmps = ins > 0 ? ins * 25.4 : 0; dirty.delete('sstyle'); port.postMessage({ type: 'tune', maxSpeed: mmps, style: (document.querySelector('input[name=sstyle]:checked') || {}).value || 'smooth', fillGaps: $('#sfill').checked, shrink: $('#sshrink').checked }); dirty.delete('#smax'); toast(mmps ? `top speed ${ins} in/s` : 'no speed limit (the machine\'s own)'); };
 $('#sleadapply').onclick = () => { dirty.delete('#slead'); const v = Math.max(0, Math.min(600, +$('#slead').value || 0)); port.postMessage({ type: 'lead', ms: v }); toast(`lead ${v} ms`); };
 $('#shostapply').onclick = () => { dirty.delete('#shost'); const h = $('#shost').value.trim() || 'clover.local'; port.postMessage({ type: 'host', host: h }); toast('connecting to ' + h); };

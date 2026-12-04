@@ -83,7 +83,7 @@ While running, the sensor must be off once the count is past 1.5 mm. If it reads
 | `/factory` | factory reset (POST) |
 | `/auth/state`, `/auth/login`, `/auth/set`, `/auth/off` | the owner lock |
 | `/clover-extension.cmd`, `/clover-extension.zip` | the browser extension |
-| UDP or TCP port 8000 | TCode, when Other players is on |
+| UDP or TCP port 8000 | TCode, when Other players is on (axis L0: 0 is home, 9999 is Max depth) |
 
 While the owner lock is on, everything that changes something needs the session key, either in an `X-Clover-Key` header, a `k=` argument, or `auth <key>` sent once on the socket. `stop` and `halt` always work. Requests carrying another website's Origin are refused.
 

@@ -315,3 +315,20 @@ input[type=checkbox]:checked,input[type=radio]:checked{border-color:var(--rose);
   .ratepop{left:8px!important;right:8px!important;justify-content:space-between}
   .ratepop input{flex:1;width:auto}
 }
+
+/* 0.13: the depth gauge is the Max depth control (intensity button removed) */
+.nowmid{min-width:0}
+.gauge{height:30px;cursor:ew-resize;touch-action:none;overflow:visible;clip-path:none;background:transparent}
+.gauge::before{content:"";position:absolute;left:0;right:0;top:9px;height:12px;background:#221a26;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.gauge .range{top:9px;bottom:auto;height:12px}
+.gauge .pos{top:6px;bottom:auto;height:18px;z-index:2}
+.gauge .tgt{top:11px;bottom:auto;height:8px;z-index:2}
+.gauge .ticks{position:absolute;inset:0;pointer-events:none}
+.gauge .ticks b{position:absolute;top:22px;width:1px;height:5px;background:#4a3a46}
+.gauge .ticks em{position:absolute;top:4px;left:-3px;font-style:normal;font-size:9px;color:#6f5f6a;letter-spacing:0}
+.gauge .cap{position:absolute;top:0;bottom:0;width:0;z-index:3;transition:left .12s}
+.gauge .cap i{position:absolute;left:-7px;top:2px;width:14px;height:26px;background:linear-gradient(180deg,#ff9ccd,#ff4fa3 50%,#c2187f);clip-path:polygon(3px 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,0 100%,0 3px);box-shadow:0 0 12px rgba(255,79,163,.6)}
+.gauge.drag .cap{transition:none}
+.gauge:hover .cap i,.gauge.drag .cap i{filter:brightness(1.15)}
+.gaugelabels{margin-top:12px}
+#gdepth{color:var(--rose)}
