@@ -19,4 +19,8 @@ The full guide starts at [docs/README.md](docs/README.md). Read the safety secti
 
 ## Updating
 
-The quickest way is from the machine itself: open its page, tap the account icon, choose **Update from a file** and pick the `.bin` from `firmware/`. A new firmware is on trial for 20 seconds; if it fails to start, cLOVER goes back to the version it had.
+From the machine itself: open its page, tap the account icon and choose **Check for updates**. If a newer firmware is listed here, cLOVER downloads it from this repository and installs it. Without internet on that phone or computer, use **Update from a file** and pick the `.bin` from `firmware/`. A new firmware is on trial for 20 seconds; if it fails to start, cLOVER goes back to the version it had.
+
+## Publishing a new version (for the maintainer)
+
+Copy the new files in, then run `python tools/publish.py`. It rewrites `version.json` from the files (firmware version from the sketch, extension from its manifest, app from the newest APK). Commit and push: every cLOVER that checks after that is offered the update. A push that leaves `version.json` unchanged is never offered.

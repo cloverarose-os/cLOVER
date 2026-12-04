@@ -27,6 +27,8 @@
 // v0.15.0: machine limits (lim v=<mm/s> a=<mm/s2>, kept; defaults are the old fixed 1200 and 20000, the tops are LIM_V_TOP and
 // LIM_A_TOP) used by the Scene and TCode follower and as Ride's speed cap; feed field lm. The Scene depth range always starts
 // at home (one Max depth), so the carriage passes the sensor and slip can be seen. Extension 0.12.0.
+// v0.15.1: the app page checks the project's version file on GitHub (Check for updates, and quietly every 12 hours) and
+// installs a newer firmware straight from there; a green dot on the account icon says something new is out.
 // Build with: --build-property "compiler.cpp.extra_flags=-DWEBSOCKETS_SERVER_CLIENT_MAX=12" (12 live pages instead of 5).
 // ESP32-S3 DevKitC. STEP 39, DIR 40, EN 41 straight to the DM542TE (no level shifter). HOME 7 (hall sensor, LOW = magnet).
 // Motion: 30T GT2 pulley = 60 mm per turn, driver at 1600 pulses/rev -> 26.667 steps/mm.
@@ -49,7 +51,7 @@
 #include "icons.h"
 #include "logo.h"
 
-#define FW_VERSION "0.15.0"
+#define FW_VERSION "0.15.1"
 // Homing (v0.4): zero = the point where the hall sensor stops seeing the magnet when moving FORWARD
 // (measured 4.5 to 5 mm in front of the rear hard stop). Behind zero the sensor is on.
 // Power up: driver on, find that edge, sit at 0. While running, if the sensor is on when the

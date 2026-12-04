@@ -55,6 +55,8 @@ nav button:active{transform:none;filter:brightness(1.4)}
 #beat{display:inline-block;width:14px;height:14px;border-radius:50%;background:#3a2030;vertical-align:middle;margin-right:8px;transition:background .05s,box-shadow .05s}
 #beat.hit{background:#ff4fa3;box-shadow:0 0 16px #ff4fa3}
 .acct{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:50;width:38px;height:38px;border-radius:50%;padding:0;background:radial-gradient(circle at 50% 38%,#3a2b36,#16121a);box-shadow:0 0 0 2px #2a1f28,0 0 14px rgba(255,79,163,.18);display:flex;align-items:center;justify-content:center}
+.acct.upd::after{content:"";position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#7dff6a;box-shadow:0 0 8px #7dff6a,0 0 0 2px #16121a}
+#updbox{display:none;margin:8px 0;padding:12px 14px;background:#14261a;box-shadow:inset 3px 0 0 #7dff6a}#updbox b{display:block;font-size:14px;margin-bottom:4px}#updbox .row{margin:8px 0 0}
 .acct svg{width:22px;height:22px;fill:none;stroke:#ff4fa3;stroke-width:1.8}
 #sheet{position:fixed;inset:0;z-index:60;background:rgba(5,4,7,.6);display:none}#sheet.open{display:block}
 #sheet .pane{position:absolute;top:0;right:0;width:min(380px,100%);height:100%;overflow:auto;background:var(--panel);border-left:2px solid #2a1f28;padding:max(14px,env(safe-area-inset-top)) 16px 30px}
@@ -120,6 +122,9 @@ a.chip{display:block;text-align:center;text-decoration:none}
 <div id=lkform><input id=lkpw type=password autocomplete=current-password placeholder="password" style="width:100%;padding:12px;margin:8px 0;background:#0b0a0d;border:1px solid #2a2030;color:var(--ink);font-size:15px">
 <input id=lkpw2 type=password autocomplete=new-password placeholder="new password" style="display:none;width:100%;padding:12px;margin:0 0 8px;background:#0b0a0d;border:1px solid #2a2030;color:var(--ink);font-size:15px">
 <button class="item ch2" id=lkgo></button><button class="item ch2" id=lkalt style="display:none"></button><button class="item ch2" id=lkoff style="display:none">Turn the lock off</button></div>
+<h3 style="margin-top:18px">Updates</h3>
+<div id=updbox class=ch2></div>
+<button class="item ch2" id=acchk>Check for updates<small id=acchkst>Looks for a newer cLOVER on GitHub.</small></button>
 <h3 style="margin-top:18px">Machine</h3>
 <button class="item ch2" id=acguard>Stop when no controller: <span id=acguardst>on</span><small>Ride and Music stop gently if no phone or computer has been connected for 10 seconds.</small></button>
 <button class="item ch2" id=acfile>Update from a file<small id=acfilest>Pick a cLOVER firmware file (.bin) you downloaded.</small></button><div id=upbar><i></i></div><input type=file id=upfile accept=".bin">
@@ -254,7 +259,7 @@ const MODES=['Status','Solid','Breathe','Pulse','Heartbeat','Rainbow','Candle','
 const $=id=>document.getElementById(id);
 let S={p:0,d:200,a:1000,run:0,ss:0,hold:0,en:0,hm:0,hg:0,hf:0,c:0,m:'',led:[0,255,79,163,5,80,0,40,0],mu:[0,0,0,0,0,0],mp:[50,40,160,20,80,100,100,0,1]};
 let led={m:0,r:255,g:79,b:163,s:5,v:80};
-let MP={s:50,dl:40,dh:160,pl:20,ph:80,md:100,mpd:100,q:0,lf:1,src:1},DK={lo:0,hi:223.5},holdDk=0;const APK_URL='https://github.com/REPLACE_ME/cLOVER/releases/latest';   // music params: sens, depth lo/hi mm, pace lo/hi %, mixes %, quiet mode, light follow
+let MP={s:50,dl:40,dh:160,pl:20,ph:80,md:100,mpd:100,q:0,lf:1,src:1},DK={lo:0,hi:223.5},holdDk=0;let APK_URL='https://github.com/cloverarose-os/cLOVER/tree/main/app';   // music params: sens, depth lo/hi mm, pace lo/hi %, mixes %, quiet mode, light follow
 let sock,alive=0,toastT;const BOARD=new URLSearchParams(location.search).get('board')||'',BH=BOARD||location.hostname,BURL=BOARD?'http://'+BOARD:'';
 const now=()=>performance.now();let holdM=0,holdL=0,holdMu=0;
 // ---- tabs ----
@@ -356,7 +361,7 @@ $('dtfile').onclick=()=>{if(SHELL()){dtsay('pick a video...');try{window.CloverS
 setTimeout(()=>dtsay(shellInfo()),300);
 try{const l=localStorage.duetLast;if(l&&!l.startsWith('content:')){$('dtlast').style.display='';$('dtlast').textContent='Open the last one';$('dtlast').title=l;$('dtlast').onclick=()=>duetOpen(l)}}catch(e){}
 // ---- Scene: the extension (Chrome, Edge) or the app brings it; a plain browser is asked to install one ----
-const EXT_URL='https://github.com/REPLACE_ME/cLOVER/releases/latest';
+const EXT_URL='https://github.com/cloverarose-os/cLOVER/tree/main/chrome';
 // what to offer depends on the device: Android gets the app, a computer with Chrome or Edge gets the extension, another
 // computer browser is told which browsers work, iPhone and iPad are told Scene is not available there. Only that is shown.
 function sceneDevice(){const u=navigator.userAgent||'';if(/Android/i.test(u))return'android';
@@ -407,6 +412,40 @@ $('lockbar').onclick=()=>{$('sheet').classList.add('open');acRefresh()};
 $('acguard').onclick=()=>{send('guard '+(S.gd?'off':'on'));setTimeout(acRefresh,500)};
 $('lmv').oninput=lmLab;$('lma').oninput=lmLab;$('lmv').onchange=lmSend;$('lma').onchange=lmSend;$('lmstd').onclick=()=>{$('lmv').value=1200;$('lma').value=20000;lmSend();toast('machine limits back to standard')};
 $('acback').onclick=()=>{if(S&&(S.run||(S.tk&&S.tk[0])||S.hg)){$('acbackst').textContent='Stop cLOVER first, then try again.';return}if(!confirm('Go back to the previous firmware version? cLOVER restarts.'))return;fetch(BURL+'/rollback',{method:'POST',headers:KH()}).then(r=>r.text()).then(t=>{$('acbackst').textContent=t}).catch(()=>{$('acbackst').textContent='cLOVER is restarting.'})};
+
+// ---- updates: the project's version file on GitHub says what is newest; the page fetches the firmware itself and hands it to the board
+const UPD_BASE='https://raw.githubusercontent.com/cloverarose-os/cLOVER/main/';
+const vNum=v=>String(v||'0').split('.').map(x=>parseInt(x)||0),vNewer=(a,b)=>{const x=vNum(a),y=vNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!=(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
+let UPD=null;
+function shellVer(){try{if(!window.CloverShell)return null;return typeof window.CloverShell.version=='function'?window.CloverShell.version():window.CloverShell.version}catch(e){return null}}
+function updFind(V){if(!V)return[];const out=[],fw=acFw||(window.__fwSeen||'');
+ if(V.firmware&&fw&&vNewer(V.firmware.version,fw))out.push({k:'fw',name:'Firmware',have:fw,v:V.firmware.version,file:V.firmware.file});
+ const ev=document.documentElement.dataset.cloverExtVer;if(V.extension&&ev&&vNewer(V.extension.version,ev))out.push({k:'ext',name:'Browser extension',have:ev,v:V.extension.version,file:V.extension.file});
+ const av=shellVer();if(V.app&&av&&vNewer(V.app.version,av))out.push({k:'app',name:'cLOVER app',have:av,v:V.app.version,file:V.app.file});return out}
+function updCheck(quiet){const T=$('acchkst');if(!quiet)T.textContent='Checking...';
+ return fetch(UPD_BASE+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(V=>{UPD=V;try{localStorage.updV=JSON.stringify(V)}catch(e){}if(V.app&&V.app.file)APK_URL=UPD_BASE+V.app.file;
+  try{localStorage.updAt=Date.now()}catch(e){}const L=updFind(V);$('acct').classList.toggle('upd',L.length>0);updShow(L);
+  if(!quiet)T.textContent=L.length?'Found '+L.length+' update'+(L.length>1?'s':'')+'.':'Everything is up to date (firmware '+(acFw||'?')+').';return L})
+ .catch(()=>{if(!quiet)T.textContent="Couldn't reach GitHub. This needs the internet on the phone or computer you are using."})}
+function updShow(L){const B=$('updbox');if(!L.length){B.style.display='none';B.innerHTML='';return}B.style.display='block';
+ B.innerHTML=L.map(u=>`<div style="margin-bottom:10px"><b>${u.name} ${u.v} is available</b><div class=hint>You have ${u.have}.</div><div class=row><button class="chip ch2 cta" data-upd=${u.k} style="flex:none;padding:12px 18px">${u.k=='fw'?'Install on cLOVER':'Download'}</button></div></div>`).join('')+'<div class=hint id=updst></div><div id=upbar2 style="height:6px;background:#2a2030;display:none"><i style="display:block;height:100%;width:0;background:linear-gradient(90deg,#c2187f,#ff4fa3);transition:width .2s"></i></div>';
+ B.querySelectorAll('[data-upd]').forEach(b=>b.onclick=()=>updRun(L.find(u=>u.k==b.dataset.upd)))}
+function updRun(u){const T=$('updst');
+ if(u.k=='app'){location.href=UPD_BASE+u.file;return}
+ if(u.k=='ext'){T.textContent='Downloading the installer...';fetch(UPD_BASE+u.file,{cache:'no-store'}).then(r=>r.blob()).then(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='install-cLOVER-extension.cmd';document.body.appendChild(a);a.click();a.remove();T.textContent='Open the downloaded file. It updates the extension in place; the page picks it up by itself.'}).catch(()=>{T.textContent="Couldn't download it. Try again in a moment."});return}
+ if(S&&(S.run||(S.tk&&S.tk[0])||S.hg)){T.textContent='Stop cLOVER first, then try again.';return}
+ if(!confirm('Install firmware '+u.v+' on cLOVER? It restarts when done and homes itself. Keep it plugged in.'))return;
+ T.textContent='Downloading firmware '+u.v+'...';const bar=$('upbar2');
+ fetch(UPD_BASE+u.file+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('download '+r.status);return r.blob()}).then(b=>{
+  if(b.size<200000||b.size>6500000)throw new Error('the file looks wrong ('+b.size+' bytes)');
+  const x=new XMLHttpRequest(),fd=new FormData();fd.append('fw',b,'cLOVER_v'+u.v+'.bin');x.open('POST',BURL+'/update');const k=KH();for(const n in k)x.setRequestHeader(n,k[n]);bar.style.display='block';
+  x.upload.onprogress=e=>{if(e.lengthComputable){bar.firstChild.style.width=(e.loaded/e.total*100)+'%';T.textContent='Sending to cLOVER... '+Math.round(e.loaded/e.total*100)+'%'}};
+  x.onload=()=>{bar.style.display='none';if(x.status==200&&/ok/.test(x.responseText)){T.textContent='Installed. cLOVER is restarting and will check the new firmware for 20 seconds before keeping it.';setTimeout(()=>{acRefresh();updCheck(true)},45000)}else T.textContent='Not installed: '+(x.responseText||x.status)};
+  x.onerror=()=>{bar.style.display='none';T.textContent='The upload was cut off. cLOVER keeps the version it had.'};x.send(fd)})
+ .catch(e=>{T.textContent='Not installed: '+e.message})}
+$('acchk').onclick=()=>updCheck(false);
+// a quiet look once every 12 hours, so the account icon gets a green dot when something new is out
+setTimeout(()=>{let last=0,cv=null;try{last=+localStorage.updAt||0;cv=JSON.parse(localStorage.updV||'null')}catch(e){}fetch(BURL+'/api/state').then(r=>r.json()).then(j=>{window.__fwSeen=j.version;if(!acFw)acFw=j.version;if(Date.now()-last>12*3600e3||!cv)updCheck(true);else{UPD=cv;const L=updFind(cv);$('acct').classList.toggle('upd',L.length>0);updShow(L)}}).catch(()=>{})},4000);
 $('acfile').onclick=()=>$('upfile').click();
 $('upfile').onchange=()=>{const f=$('upfile').files[0];$('upfile').value='';if(!f)return;const T=$('acfilest');if(!/\.bin$/i.test(f.name)||f.size<200000||f.size>6500000){T.textContent='That does not look like a cLOVER firmware file.';return}
  if(S&&(S.run||(S.tk&&S.tk[0])||S.hg)){T.textContent='Stop cLOVER first, then try again.';return}if(!confirm('Update cLOVER with '+f.name+'? It restarts when done. Do not unplug it.'))return;
