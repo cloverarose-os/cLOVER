@@ -11,7 +11,7 @@ Order matters in a few places; this is the order that works. There are no photos
 ## 2. Electronics bay
 
 1. Fit the DPST rocker into the rear panel cutout. Fit the rear panel to the rail ends (4 x M3 x 10). The Ø12 hole in the rear panel is where the wire loom from the head enters.
-2. Screw the DM542TE to the bay floor from underneath (4 x M3 x 10 through the counterbores) with its terminals facing the board side, and the buck beside it (2 x M5 x 12). Push the ESP32-S3 into its cradle, USB connector toward the rear. The driver sits close to the rear corner tab of the floor (about half a millimetre in the model). If your print comes out a little large and the driver won't sit flat there, trim the tab face rather than moving the driver.
+2. Screw the DM542TE to the bay floor from underneath (4 x M3 x 10 through the counterbores) with its terminals facing the board side, and the buck beside it (2 x M5 x 12). Push the ESP32-S3 into its cradle, USB connector toward the rear.
 3. Screw the floor to the rails by its four edge tabs (4 x M3 x 10). Route the driver and buck wiring before the floor goes in; the floor has two zip tie anchors, one by the rear loom hole and one toward the arm.
 4. Wire the bay per `WIRING.md`. Do not connect the supply yet.
 5. The light box glues or presses under the clover cutout of the lid, white liner inside, and sits over the board's RGB LED. The microphone is optional. On the original machine it hears mostly the machine itself, so the firmware doesn't use it yet beyond a level meter on the developer page, and its place may change in a later version. If you fit it anyway: drill a 3 mm hole in the lid where the boot's pocket lands, glue the TPU boot over it from below with the mic inside, port down.
