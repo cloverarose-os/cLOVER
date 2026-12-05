@@ -61,7 +61,7 @@ class MainActivity : AppCompatActivity() {
     private var wantListen = false
     /** What the page sees as window.CloverShell. Every method is called on a WebView thread, so UI work is posted. */
     inner class Bridge {
-        @JavascriptInterface fun version() = "1.8.0"
+        @JavascriptInterface fun version() = "1.8.1"
         /** Scene: the address of the bundled Scene page (the Chrome extension's), or "" when this phone's WebView is too old for it. */
         @JavascriptInterface fun sceneUrl(): String = if (scene.supported) scene.sceneUrl(host) else ""
         /** Opens a link outside the app (Chrome or whatever handles it). Used for app updates: the APK downloads there and Android offers to install it. */
@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
         with(web.settings) {
             javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
-            userAgentString = "$userAgentString CloverShell/1.8"
+            userAgentString = "$userAgentString CloverShell/1.8.1"
         }
         web.addJavascriptInterface(Bridge(), "CloverShell")
         scene = SceneSupport(this, web, { done -> signInDone = done; signInFlow.launch(Intent(this, SignInActivity::class.java)) }, { u -> openOutside(u) })

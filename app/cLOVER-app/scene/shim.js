@@ -25,16 +25,23 @@
     const headers = {}; new Headers(init.headers || {}).forEach((v, k) => { headers[k] = v; }); if (ctype && !headers['content-type']) headers['content-type'] = ctype;
     const r = await native('fetch', { url: url.href, method: init.method || 'GET', headers, body: body == null ? null : String(body) });
     if (r.error) throw new TypeError('Failed to fetch: ' + r.error);
-    if (url.hostname.endsWith('eroscripts.com') && (r.status === 403 || r.status === 401)) signInBanner();
+    // EroScripts answers 404 (not 403) for lists that are only open to members
+    if (url.hostname.endsWith('eroscripts.com') && (r.status === 403 || r.status === 401 || (r.status === 404 && /^\/(c|tags\/c|t)\//.test(url.pathname)))) signInBanner();
     return new Response(r.status === 204 || r.status === 304 ? null : b64ToBytes(r.body), { status: r.status, statusText: r.statusText || '', headers: r.headers || {} });
   };
+  const signIn = () => native('signIn', {}).then(() => location.reload());
+  window.cloverSignIn = signIn;
+  // signed out? say so at once, before an empty list does
+  later(() => window.fetch('https://discuss.eroscripts.com/session/current.json').then(r => { if (r.status !== 200) signInBanner(); }).catch(() => {}));
+  // links that would open a new tab in Chrome open in the phone's browser (the app has no tabs)
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[target="_blank"]'); if (!a || !/^https?:/.test(a.href)) return; e.preventDefault(); native('openExternal', { url: a.href }).catch(() => {}); }, true);
   let bannerShown = false;
   function signInBanner() {
     if (bannerShown) return; bannerShown = true;
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:99999;background:#2a1420;color:#fff;padding:14px 16px;font:14px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.6);display:flex;gap:12px;align-items:center';
     d.innerHTML = '<span style="flex:1">Sign in to EroScripts once so Scene can list and load scripts. Your sign in stays in this app.</span><button style="background:#ff4fa3;color:#fff;border:0;padding:10px 14px;font-weight:700">SIGN IN</button><button style="background:transparent;color:#bbb;border:0;font-size:18px">×</button>';
-    d.children[1].onclick = () => { native('signIn', {}).then(() => location.reload()); };
+    d.children[1].onclick = signIn;
     d.children[2].onclick = () => { d.remove(); };
     (document.body || document.documentElement).appendChild(d);
   }

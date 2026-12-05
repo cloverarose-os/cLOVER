@@ -1,15 +1,15 @@
 {
   "format": 1,
   "firmware": {
-    "version": "0.16.1",
-    "file": "firmware/cLOVER_v0.16.1.bin"
+    "version": "0.16.2",
+    "file": "firmware/cLOVER_v0.16.2.bin"
   },
   "extension": {
-    "version": "0.13.1",
+    "version": "0.13.2",
     "file": "chrome/install-cLOVER-extension.cmd"
   },
   "app": {
-    "version": "1.8.0",
-    "file": "app/cLOVER-app-1.8.0.apk"
+    "version": "1.8.1",
+    "file": "app/cLOVER-app-1.8.1.apk"
   }
 }

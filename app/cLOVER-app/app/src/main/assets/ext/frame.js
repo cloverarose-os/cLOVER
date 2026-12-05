@@ -19,7 +19,7 @@
   var chrome = { runtime: {
     id: 'clover', lastError: undefined,
     getURL: function (p) { return EXT + '/ext/' + String(p || '').replace(/^\//, ''); },
-    getManifest: function () { return { version: '0.13.1' }; },
+    getManifest: function () { return { version: '0.13.2' }; },
     sendMessage: function (msg, cb) { var id = tag + (++seq); if (typeof cb === 'function') replies[id] = cb; post({ kind: 'msg', id: id, msg: msg }); },
     connect: function (info) {
       var pid = tag + (++seq);

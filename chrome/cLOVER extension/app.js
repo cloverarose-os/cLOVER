@@ -1,7 +1,7 @@
 // cLOVER Duet, the browse screen. Everything listed here is a free script post on EroScripts that carries a .funscript file.
 // Click one: the script loads, the video plays right here (direct file where the host allows it, the host's own player
 // in a frame otherwise), and cLOVER follows.
-const APP_VERSION = '0.13.1';   // when the files on disk are newer than what Chrome loaded, reload the extension once and come back
+const APP_VERSION = '0.13.2';   // when the files on disk are newer than what Chrome loaded, reload the extension once and come back
 // Inside the board's cLOVER app (Scene tab) this page runs in a frame. Only a page from the local network may host it.
 const EMBED = window.top !== window;
 if (EMBED) { const host = (() => { try { return new URL(location.ancestorOrigins?.[0] || document.referrer || 'x:').hostname; } catch (_) { return ''; } })();
@@ -9,6 +9,8 @@ if (EMBED) { const host = (() => { try { return new URL(location.ancestorOrigins
   document.documentElement.classList.add('embed'); }
 if (chrome.runtime.getManifest().version !== APP_VERSION && !EMBED) { chrome.storage.local.set({ reopenAfterReload: location.href }).then(() => chrome.runtime.reload()); }
 const ES = 'https://discuss.eroscripts.com';
+// the cLOVER app signs in inside itself; in Chrome the forum's own page opens in a tab
+const esSignIn = () => { if (typeof window.cloverSignIn === 'function') window.cloverSignIn(); else chrome.tabs.create({ url: ES + '/login' }); };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -168,7 +170,7 @@ async function gather() {
     L.next = pages.map(p => p.next).filter(Boolean);
     const fresh = takeFresh(pages);
     if (!fresh.length && L.next.length) { el.innerHTML = ''; L.busy = false; L.done = false; footer(); loadMore(); return; }
-    if (!fresh.length) { const narrow = [tag && 'the ' + tag.replace(/-/g, ' ') + ' tag', sort && { hot: 'this week', month: 'this month', year: 'this year', new: '' }[sort]].filter(Boolean); el.innerHTML = `<div class="empty">${bad ? 'EroScripts did not answer (' + esc(bad.reason?.message || 'error') + '). Try again in a moment.' : query ? `Nothing for “${esc(query)}”${narrow.length ? ' with ' + esc(narrow.join(' and ')) : ''}.${narrow.length ? ' <button id="widen">Search everything instead</button>' : ''}` : 'Nothing there. Are you signed in to EroScripts in this Chrome?'}</div>`; $('#widen')?.addEventListener('click', () => { tag = ''; sort = ''; refresh(); }); L.busy = false; L.done = true; footer(); return; }
+    if (!fresh.length) { const narrow = [tag && 'the ' + tag.replace(/-/g, ' ') + ' tag', sort && { hot: 'this week', month: 'this month', year: 'this year', new: '' }[sort]].filter(Boolean); el.innerHTML = `<div class="empty">${bad ? 'EroScripts did not answer (' + esc(bad.reason?.message || 'error') + '). Try again in a moment.' : query ? `Nothing for “${esc(query)}”${narrow.length ? ' with ' + esc(narrow.join(' and ')) : ''}.${narrow.length ? ' <button id="widen">Search everything instead</button>' : ''}` : 'Nothing there. Most script lists are only open to signed in members. <button id="esin">Sign in to EroScripts</button>'}</div>`; $('#widen')?.addEventListener('click', () => { tag = ''; sort = ''; refresh(); }); $('#esin')?.addEventListener('click', esSignIn); L.busy = false; L.done = true; footer(); return; }
     el.innerHTML = '';
     L.items = fresh; appendCards(fresh, token, 0);
     L.done = !L.next.length;

@@ -3,7 +3,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "app.clover.shell"
     compileSdk = 34
-    defaultConfig { applicationId = "app.clover.shell"; minSdk = 26; targetSdk = 34; versionCode = 12; versionName = "1.8.0" }
+    defaultConfig { applicationId = "app.clover.shell"; minSdk = 26; targetSdk = 34; versionCode = 13; versionName = "1.8.1" }
     signingConfigs {
         create("release") {
             val f = rootProject.file("keystore.properties")

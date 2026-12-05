@@ -335,3 +335,14 @@ input[type=checkbox]:checked,input[type=radio]:checked{border-color:var(--rose);
 /* 0.13.1: the page never grows wider than its window (a phone, or the app's Scene tab) */
 body{grid-template-columns:minmax(0,1fr)}
 header>*,#search,#q{min-width:0}
+
+/* 0.13.2, phone width: while a video plays, the list header steps aside (BACK brings it back) and the player
+   buttons sit in one row that scrolls sideways, so the video keeps most of the screen */
+@media (max-width:700px){
+  body.playing header{display:none}
+  body.playing{grid-template-rows:1fr auto}
+  .pbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .pbar::-webkit-scrollbar{display:none}
+  .pbar>*{flex:none;white-space:nowrap}
+  .pbar .ptitle{flex:none;max-width:45vw;overflow:hidden;text-overflow:ellipsis}
+}

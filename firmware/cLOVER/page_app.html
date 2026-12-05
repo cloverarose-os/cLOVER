@@ -54,7 +54,7 @@ nav button:active{transform:none;filter:brightness(1.4)}
 .meter>b{position:absolute;right:10px;top:0;bottom:0;display:flex;align-items:center;font-size:12px;color:#fff;letter-spacing:1px}
 #beat{display:inline-block;width:14px;height:14px;border-radius:50%;background:#3a2030;vertical-align:middle;margin-right:8px;transition:background .05s,box-shadow .05s}
 #beat.hit{background:#ff4fa3;box-shadow:0 0 16px #ff4fa3}
-.acct{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:50;width:38px;height:38px;border-radius:50%;padding:0;background:radial-gradient(circle at 50% 38%,#3a2b36,#16121a);box-shadow:0 0 0 2px #2a1f28,0 0 14px rgba(255,79,163,.18);display:flex;align-items:center;justify-content:center}
+.acct{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;z-index:50;width:38px;height:38px;border-radius:50%;padding:0;background:radial-gradient(circle at 50% 38%,#3a2b36,#16121a);box-shadow:0 0 0 2px #2a1f28,0 0 14px rgba(255,79,163,.18);display:flex;align-items:center;justify-content:center}
 .acct.upd::after{content:"";position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#7dff6a;box-shadow:0 0 8px #7dff6a,0 0 0 2px #16121a}
 #updbox{display:none;margin:8px 0;padding:12px 14px;background:#14261a;box-shadow:inset 3px 0 0 #7dff6a}#updbox b{display:block;font-size:14px;margin-bottom:4px}#updbox .row{margin:8px 0 0}
 .acct svg{width:22px;height:22px;fill:none;stroke:#ff4fa3;stroke-width:1.8}
@@ -264,7 +264,7 @@ let sock,alive=0,toastT;const BOARD=new URLSearchParams(location.search).get('bo
 const now=()=>performance.now();let holdM=0,holdL=0,holdMu=0;
 // ---- tabs ----
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('sel',x==b));
- document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('sel',t.id=='t-'+b.dataset.t));try{localStorage.tab=b.dataset.t}catch(e){};if(b.dataset.t=='music'){drawMRuler(),drawDual();if(!APPMIC())musicGate()}if(b.dataset.t=='scene')sceneShow();document.body.classList.toggle('wide',b.dataset.t=='scene'&&sceneMode()=='ext');if(b.dataset.t=='ride')drawRuler()});
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('sel',t.id=='t-'+b.dataset.t));try{localStorage.tab=b.dataset.t}catch(e){};if(b.dataset.t=='music'){drawMRuler(),drawDual();if(!APPMIC())musicGate()}if(b.dataset.t=='scene')sceneShow();document.body.classList.toggle('wide',b.dataset.t=='scene'&&sceneMode()=='ext'&&!SHELL());if(b.dataset.t=='ride')drawRuler()});
 setTimeout(()=>{try{let t=location.hash.slice(1)||localStorage.tab;if(t=='duet')t='scene';const nb=t&&document.querySelector(`nav button[data-t=${t}]`);if(nb&&t!='ride')nb.click()}catch(e){}},0);   // after the whole script has run
 // ---- transport: websocket first, polling only as a fallback ----
 let KEY='';try{KEY=localStorage.cloverKey||''}catch(e){}let authed=false,wsFails=0,hidT=0,parked=false;
@@ -387,7 +387,10 @@ function sceneMode(){const x=document.documentElement.dataset.cloverExt;return x
 function sceneShow(){const m=sceneMode();$('scext').style.display=m=='ext'?'':'none';$('scapp').style.display=m=='app'?'':'none';$('scneed').style.display=m=='none'?'':'none';if(m=='none')sceneGate();
  if(m=='app')drawDRuler();
  if(m=='ext'){const f=$('scframe'),u=document.documentElement.dataset.cloverExt+'#'+(new URLSearchParams(location.search).get('scenehash')||'embed');if(f.dataset.src!==u){f.dataset.src=u;f.onload=sceneKey;f.src=u}}
- const sel=document.querySelector('nav button.sel');document.body.classList.toggle('wide',!!sel&&sel.dataset.t=='scene'&&m=='ext')}
+ const sel=document.querySelector('nav button.sel');document.body.classList.toggle('wide',!!sel&&sel.dataset.t=='scene'&&m=='ext'&&!SHELL());sceneFit()}
+// in the app, Scene keeps the logo like the other tabs; its frame fills what is left above the status line and tabs
+function sceneFit(){const f=$('scframe');if(!f||!SHELL()||document.body.classList.contains('wide'))return;const r=f.getBoundingClientRect();if(!r.height&&!r.width)return;let below=0;['status','nav'].forEach(id=>{const e=id=='nav'?document.querySelector('nav'):$(id);if(e&&e.offsetHeight){const t=e.getBoundingClientRect().top;if(t>innerHeight/2)below=Math.max(below,innerHeight-t)}});f.style.height=Math.max(320,innerHeight-(r.top+scrollY)-below-8)+'px'}
+addEventListener('resize',()=>sceneFit());
 window.addEventListener('clover-ext',()=>{const sel=document.querySelector('nav button.sel');if(sel&&sel.dataset.t=='scene')sceneShow()});
 // ---- account menu ----
 $('acct').onclick=()=>{$('sheet').classList.add('open');lkRender();acRefresh()};$('sheetx').onclick=()=>$('sheet').classList.remove('open');
@@ -533,7 +536,7 @@ function kSet(x){const w=DR.clientWidth||300,mm=Math.max(0,Math.min(MAXMM,x/w*MA
 DR.onpointerdown=e=>{dragK=1;DR.setPointerCapture(e.pointerId);const x=e.clientX-DR.getBoundingClientRect().left,w=DR.clientWidth||300,mm=x/w*MAXMM;kWhich=Math.abs(mm-DK.lo)<Math.abs(mm-DK.hi)?0:1;kSet(x)};
 DR.onpointermove=e=>{if(dragK&&e.buttons)kSet(e.clientX-DR.getBoundingClientRect().left)};DR.onpointerup=DR.onpointercancel=()=>{dragK=0};
 // ---- clover emblem mirrors the LED (same formulas as the firmware) ----
-let cl;fetch('/logo.svg').then(r=>r.text()).then(t=>{$('logo').innerHTML=t;cl=$('cl')}).catch(()=>{});
+let cl;fetch('/logo.svg').then(r=>r.text()).then(t=>{$('logo').innerHTML=t;cl=$('cl');sceneFit()}).catch(()=>{});
 function level(m,ms,sp){let P,f;switch(m){case 2:P=10000/sp;f=(ms%P)/P;return .04+.96*(.5-.5*Math.cos(6.2832*f));
  case 3:P=10000/sp;f=(ms%P)/P;{const s=Math.sin(3.1416*f);return .03+.97*s**6}
  case 4:P=60000/(40+10*sp);f=(ms%P)/P;return .03+.97*Math.max(Math.exp(-f*f/.0064),.6*Math.exp(-((f-.22)**2)/.0064));default:return 1}}
