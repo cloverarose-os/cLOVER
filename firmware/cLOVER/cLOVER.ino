@@ -34,6 +34,10 @@
 // is Max depth (was the other way). Carries extension 0.13.0 (depth gauge is the Max depth control, intensity removed).
 // v0.15.4: an app update from the account menu now hands the APK to the phone's browser (app 1.6.2 has openExternal; older
 // apps get a copy link button instead of a button that did nothing).
+// v0.16.0: Music rebuilt. Strokes ride a beat grid (the app sends tempo, beat phase, a song section and accents), one stroke
+// per 1, 2 or 4 beats so the speed stays inside the Speed range, deepest on the beat. Depth comes from the loudness of the
+// last beat against the song so far and changes only at home, a step at a time. Motion goes through the same smooth
+// follower Scene uses instead of kicking the acceleration on every detected beat.
 // Build with: --build-property "compiler.cpp.extra_flags=-DWEBSOCKETS_SERVER_CLIENT_MAX=12" (12 live pages instead of 5).
 // ESP32-S3 DevKitC. STEP 39, DIR 40, EN 41 straight to the DM542TE (no level shifter). HOME 7 (hall sensor, LOW = magnet).
 // Motion: 30T GT2 pulley = 60 mm per turn, driver at 1600 pulses/rev -> 26.667 steps/mm.
@@ -56,7 +60,7 @@
 #include "icons.h"
 #include "logo.h"
 
-#define FW_VERSION "0.15.4"
+#define FW_VERSION "0.16.0"
 // Homing (v0.4): zero = the point where the hall sensor stops seeing the magnet when moving FORWARD
 // (measured 4.5 to 5 mm in front of the rear hard stop). Behind zero the sensor is on.
 // Power up: driver on, find that edge, sit at 0. While running, if the sensor is on when the
@@ -144,6 +148,12 @@ volatile float muDepthLo = 40, muDepthHi = 160;          // mm
 volatile float muLevel = 0, muInten = 0, muEnv = 0;        // 0..1: display level, smoothed intensity, beat envelope
 volatile uint32_t muBeats = 0, muLastBeat = 0; volatile uint16_t muBpm = 0; volatile bool muIsQuiet = true;
 volatile uint32_t muDirty = 0;
+// beat grid music (0.16)
+volatile float muBpmF = 0, muBpmLast = 0;    // tempo from the app (0 = no steady beat right now), and the last good one
+volatile float muPhTarget = -1; volatile uint32_t muPhMs = 0;   // beat phase 0..1 the app reported, and when
+volatile uint8_t muTier = 1; volatile bool muAccent = false, muLeaving = false;
+float muPh = 0, muS = 0.5f, muDepthCur = 0; int muDiv = 2;     // beat clock, stroke phase (0 deepest, 0.5 home), depth now, beats per stroke
+float paceSpeed(float pct) { return 30.0f * powf(1200.0f / 30.0f, constrain(pct, 0.0f, 100.0f) / 100.0f); }   // Speed range % -> mm/s
 float argF(const char* s, const char* key); int argI(const char* s, const char* key);
 float paceToAccel(float pct) { return 50.0f * powf(400.0f, pct / 100.0f); }   // same log map as the app's slider
 // Acceleration and stroke actually used right now (music can bend them). moveTo reads these every step.
@@ -240,14 +250,71 @@ void muSavePrefs() {
   prefs.putFloat("mdl", muDepthLo); prefs.putFloat("mdh", muDepthHi); prefs.putUChar("msrc", muSource);
 }
 // Phone as the music source: the app sends "mfeed l=<0..100> b=<0|1> t=<bpm>" about 20 times a second.
-void muFeed(int level, int beat, int bpm) {
+void muFeed(int level, int beat, int bpm, int bp10, int ph, int tier, int acc) {
   uint32_t nowMs = millis(); muFeedMs = nowMs;
   float inten = constrain(level, 0, 100) / 100.0f;
-  muInten += (inten - muInten) * (inten > muInten ? 0.25f : 0.05f);
+  bool grid = bp10 >= 0;                                   // a 0.16 app: level is already per beat, tempo and phase come with it
+  muInten += (inten - muInten) * (grid ? 0.35f : (inten > muInten ? 0.25f : 0.05f));
   muLevel = inten;
-  if (beat > 0 && nowMs - muLastBeat > 200) { muLastBeat = nowMs; muBeats++; muEnv = 1.0f; }
-  if (bpm > 0) muBpm = constrain(bpm, 40, 240);
-  muIsQuiet = (nowMs - muLastBeat > 2500) && muInten < 0.2f;
+  if (beat > 0 && nowMs - muLastBeat > 200) { muLastBeat = nowMs; muBeats++; muEnv = 1.0f; if (!grid) { muPhTarget = 0; muPhMs = nowMs; } }
+  if (grid) {
+    muBpmF = bp10 > 0 ? constrain(bp10, 400, 2400) / 10.0f : 0; if (muBpmF > 0) muBpmLast = muBpmF;
+    if (ph >= 0) { muPhTarget = constrain(ph, 0, 999) / 1000.0f; muPhMs = nowMs; }
+    if (tier >= 0) muTier = constrain(tier, 0, 2);
+    if (acc >= 60) muAccent = true;
+    muBpm = (uint16_t)(muBpmF + 0.5f);
+    muIsQuiet = muBpmF == 0 && muInten < 0.15f;
+  } else {
+    if (bpm > 0) { muBpm = constrain(bpm, 40, 240); muBpmF = muBpm; muBpmLast = muBpmF; }
+    muIsQuiet = (nowMs - muLastBeat > 2500) && muInten < 0.2f;
+    if (muIsQuiet) muBpmF = 0;
+  }
+}
+// Music motion: every 40 ms, eight positions 40 ms apart for the follower, from the beat clock.
+void musicGen(uint32_t now) {
+  static uint32_t last = 0; float dt = last ? (now - last) * 0.001f : 0.04f; last = now; if (dt > 0.2f) dt = 0.2f;
+  if (muLeaving) {                                          // LISTEN off: glide home, then let the follower go
+    for (int k = 0; k < TRAJ_N; k++) trajMm[k] = 0; trajDt = 40; trajCount = TRAJ_N; trackMs = now;
+    if (posMm() < 0.5f || !trackMode) { muLeaving = false; trackMode = 0; }
+    return;
+  }
+  if (!musicOn || trackMode == 0) return;
+  float bpm = muBpmF > 0 ? muBpmF : muBpmLast;
+  bool quiet = muIsQuiet;
+  if (quiet && muQuiet == 1) {                               // Pause: hold where it is until the music returns
+    float here = posMm(); for (int k = 0; k < TRAJ_N; k++) trajMm[k] = here; trajDt = 40; trajCount = TRAJ_N; trackMs = now; return;
+  }
+  float f;                                                   // strokes per second
+  if (bpm > 0) {
+    muPh += dt * bpm / 60.0f;
+    if (muPhTarget >= 0) {                                   // pull the beat clock toward the app's, gently
+      float tgt = muPhTarget + (now - muPhMs) * 0.001f * bpm / 60.0f; tgt -= floorf(tgt);
+      float e = tgt - (muPh - floorf(muPh)); if (e > 0.5f) e -= 1; if (e < -0.5f) e += 1; muPh += 0.12f * e;
+    }
+    f = bpm / 60.0f / muDiv;
+  } else f = 0.4f;
+  float sPrev = muS; muS += dt * f;
+  if (bpm > 0) {                                             // keep the deepest point on a beat
+    float tgtS = fmodf(muPh, (float)muDiv) / muDiv; float e = tgtS - (muS - floorf(muS)); if (e > 0.5f) e -= 1; if (e < -0.5f) e += 1; muS += 0.06f * e;
+  }
+  if (floorf(sPrev - 0.5f) != floorf(muS - 0.5f)) {          // passing home: pick the next stroke's depth and division
+    float lo = min((float)muDepthLo, (float)muDepthHi), hi = max((float)muDepthLo, (float)muDepthHi);
+    float mixD = muMixD / 100.0f, mixP = muMixP / 100.0f;
+    float lvl = mixD * muInten + (1 - mixD) * 0.5f;
+    float want = (quiet || bpm <= 0) ? 0 : lo + (hi - lo) * lvl;
+    if (muAccent && !quiet) { want = min(hi, want + 0.12f * (hi - lo) + 5); }
+    muAccent = false;
+    float step = 0.15f * (hi - lo) + 4; muDepthCur += constrain(want - muDepthCur, -step, step);
+    float tierF = muTier * 0.5f, spdLo = paceSpeed(muPaceLo), spdHi = paceSpeed(muPaceHi);
+    float spd = min(spdLo + (spdHi - spdLo) * (mixP * tierF + (1 - mixP) * 0.5f), (float)limV);
+    if (bpm > 0) {
+      int d = 1; while (d < 4 && 3.1416f * muDepthCur * bpm / 60.0f / d > spd) d *= 2;
+      float vpk = 3.1416f * muDepthCur * bpm / 60.0f / d; if (vpk > spd) muDepthCur = spd / (3.1416f * bpm / 60.0f / d);
+      muDiv = d;
+    }
+  }
+  for (int k = 0; k < TRAJ_N; k++) { float sk = muS + k * 0.04f * f; trajMm[k] = constrain(muDepthCur * 0.5f * (1 + cosf(6.2832f * sk)), 0.0f, TRAVEL_MM); }
+  trajDt = 40; trajCount = TRAJ_N; trackMs = now;
 }
 // Called from netLoop every 40 ms: decays the beat envelope and notices a phone that stopped sending.
 void muPhoneTick(uint32_t nowMs) {
@@ -325,11 +392,11 @@ void micLoop(void*) {
       bool loudEnough = db > dbFloor + 10;
       if (loudEnough && bass > bassSlow + k * bassDev + 1e-5f && nowMs - muLastBeat > 250) {
         if (muLastBeat) { ibi[ibiN % 8] = nowMs - muLastBeat; ibiN++; }
-        muLastBeat = nowMs; muBeats++; muEnv = 1.0f;
+        muLastBeat = nowMs; muBeats++; muEnv = 1.0f; muPhTarget = 0; muPhMs = nowMs;
         if (ibiN >= 3) {                                                 // median of the last intervals -> bpm, folded into 60..180
           uint32_t v[8]; int c = min(ibiN, 8); for (int i = 0; i < c; i++) v[i] = ibi[i];
           for (int i = 1; i < c; i++) for (int j = i; j > 0 && v[j - 1] > v[j]; j--) { uint32_t t = v[j]; v[j] = v[j - 1]; v[j - 1] = t; }
-          float bpm = 60000.0f / v[c / 2]; while (bpm > 180) bpm /= 2; while (bpm < 60) bpm *= 2; muBpm = (uint16_t)(bpm + 0.5f);
+          float bpm = 60000.0f / v[c / 2]; while (bpm > 180) bpm /= 2; while (bpm < 60) bpm *= 2; muBpm = (uint16_t)(bpm + 0.5f); muBpmF = muBpm; muBpmLast = muBpmF;
         }
       }
       // beat envelope decays so it is about 0.2 by the next expected beat
@@ -498,7 +565,7 @@ void trackLoop() {
     float pull = d == 0 ? 0 : (d > 0 ? 1 : -1) * min(min(vmax, 12.0f * fabsf((float)d)), sqrtf(2.0f * a * (float)labs(d)));
     float vd = vff + pull; if (vd > vmax) vd = vmax; if (vd < -vmax) vd = -vmax;
     { // whatever the targets say, no more speed than can be stopped before the depth limit (going out) or home (coming back)
-      long hiL = (long)(min((float)duetHi, TRAVEL_MM) * STEPS_PER_MM);
+      long hiL = (long)(min(trackHiMm(), TRAVEL_MM) * STEPS_PER_MM);
       float room = vd > 0 ? (float)(hiL - posSteps) : (float)posSteps; if (room < 0) room = 0;
       float vstop = sqrtf(2.0f * a * room); if (vd > vstop) vd = vstop; else if (vd < -vstop) vd = -vstop;
     }
@@ -526,8 +593,9 @@ void trackLoop() {
 
 // Duet and TCode targets: never deeper than the Duet depth range's deep end. Shallower than its shallow end is allowed
 // (home is there). This sits under the page's own mapping, so a bug or a bad script elsewhere cannot reach past it.
+float trackHiMm() { return musicOn || muLeaving ? max((float)muDepthLo, (float)muDepthHi) : (float)duetHi; }
 long clampTrack(long t) {
-  long hi = (long)(duetHi * STEPS_PER_MM); if (hi > (long)(TRAVEL_MM * STEPS_PER_MM)) hi = (long)(TRAVEL_MM * STEPS_PER_MM);
+  long hi = (long)(trackHiMm() * STEPS_PER_MM); if (hi > (long)(TRAVEL_MM * STEPS_PER_MM)) hi = (long)(TRAVEL_MM * STEPS_PER_MM);
   return t < 0 ? 0 : (t > hi ? hi : t);
 }
 long clampTarget(long t) {
@@ -617,7 +685,7 @@ const char* doRun() {
   else { runAfterHome = true; homeReq = true; lastMsg = "homing, then running"; }
   return "ok";
 }
-void doStop() { stopReq = true; testMode = false; softStop = false; runAfterHome = false; trackAfterHome = false; trackMode = 0; runAfterTrack = false; lastMsg = "stopped"; }
+void doStop() { musicOn = false; muLeaving = false; stopReq = true; testMode = false; softStop = false; runAfterHome = false; trackAfterHome = false; trackMode = 0; runAfterTrack = false; lastMsg = "stopped"; }
 const char* doTrack(const char* q) {
   float p = argF(q, "p=");
   if (!isnan(p) && isfinite(p)) {                           // a target: mm from home
@@ -627,6 +695,7 @@ const char* doTrack(const char* q) {
   const char* tj = strstr(q, "t=");                          // trajectory: t=<mm>,<mm>,... [dt=<ms>]
   if (tj) {
     if (!trackMode && !trackReq) return "duet is off";
+    if (musicOn || muLeaving) return "music is playing";
     int v = argI(q, "dt="); if (v >= 20 && v <= 1000) trajDt = v;
     int n = 0; const char* c = tj + 2;
     while (n < TRAJ_N && *c) { char* e; float mm = strtof(c, &e); if (e == c) break; if (!isfinite(mm)) return "bad trajectory"; trajMm[n++] = constrain(mm, 0.0f, TRAVEL_MM); c = e; if (*c == ',') c++; else break; }
@@ -742,6 +811,7 @@ void tcPoll() {
 }
 // App STOP: ease out and finish at 0. A second press while easing becomes a hard stop.
 void doSoftStop() {
+  if (musicOn && (trackMode || trackReq)) { musicOn = false; muLeaving = true; lastMsg = "music off"; return; }
   if (testMode && !softStop) { softStop = true; softStopMs = millis(); lastMsg = "stopping"; }
   else doStop();
 }
@@ -875,10 +945,14 @@ const char* handleCmd(const char* q) {
   if (!strncmp(q, "music", 5)) {                             // Music has its own start: LISTEN runs the machine, music off eases it to a stop
     bool on = strstr(q, "on") != nullptr;
     if (on) {
-      musicOn = true; muFeedMs = millis(); muEnv = 0; lastMsg = "listening on the phone";
-      if (trackMode || trackReq) { trackMode = 0; trackReq = false; trackAfterHome = false; runAfterTrack = true; }
-      else if (!testMode) { speedMm = limV; softStop = false; if (homed && enabled) { testCycles = 0; testMode = true; } else { runAfterHome = true; homeReq = true; } }
-    } else { if (musicOn) { musicOn = false; lastMsg = "music off"; if (testMode) doSoftStop(); } }
+      musicOn = true; muLeaving = false; muFeedMs = millis(); muEnv = 0; muDepthCur = 0; muS = 0.5f; muDiv = 2; lastMsg = "listening on the phone";
+      if (trackMode || trackReq) { /* the follower is already running: Music takes it over */ }
+      else {
+        bool wasRiding = testMode; if (testMode) doStop();
+        if (!wasRiding && busy && !homing) { musicOn = false; return "busy: wait or press STOP"; }
+        speedMm = limV; if (homed && enabled) trackReq = true; else { trackAfterHome = true; homeReq = true; lastMsg = "homing, then music"; }
+      }
+    } else { if (musicOn) { musicOn = false; lastMsg = "music off"; if (trackMode || trackReq) muLeaving = true; } }
     return "ok";
   }
   if (!strncmp(q, "dset", 4)) {                              // Duet depth range
@@ -893,7 +967,7 @@ const char* handleCmd(const char* q) {
     if (!isnan(f = argF(q, "a="))) { limA = constrain(f, 3000.0f, LIM_A_TOP); prefs.putFloat("la", limA); }
     return "ok";
   }
-  if (!strncmp(q, "mfeed", 5)) { muFeed(argI(q, "l="), argI(q, "b="), argI(q, "t=")); return "ok"; }
+  if (!strncmp(q, "mfeed", 5)) { muFeed(argI(q, " l="), argI(q, " b="), argI(q, " t="), argI(q, " bpm="), argI(q, " ph="), argI(q, " tr="), argI(q, " ac=")); return "ok"; }   // keys with a leading space so one can never match inside another
   if (!strncmp(q, "track", 5)) return doTrack(q);
   if (!strncmp(q, "guard", 5)) {                             // guard on|off: stop Ride and Music when no controller is around
     if (strstr(q, " on")) guardOn = true; else if (strstr(q, "off")) guardOn = false;
@@ -1130,9 +1204,9 @@ void netLoop(void*) {
     server.handleClient();
     handleSerial();
     if (!setupMode && now - lastWs >= 40) {   // 25 Hz: phone music bookkeeping and the live feed
-      lastWs = now; muPhoneTick(now);
+      lastWs = now; muPhoneTick(now); musicGen(now);
       if (ws.connectedClients()) { if (!guardSim) lastCtlMs = now; char b[760]; wsJson(b, sizeof b); ws.broadcastTXT(b); }
-      if (guardOn && testMode && !softStop && now - lastCtlMs > GUARD_MS) { doSoftStop(); lastMsg = "no controller for 10 s: stopped"; }
+      if (guardOn && (testMode || musicOn) && !softStop && now - lastCtlMs > GUARD_MS) { doSoftStop(); lastMsg = "no controller for 10 s: stopped"; }
     }
     if (motionDirty && now - motionDirty > 1500) { motionDirty = 0; saveMotionPrefs(); }   // settle before writing flash
     if (ledDirty && now - ledDirty > 1500) { ledDirty = 0; ledSavePrefs(); }

@@ -182,7 +182,7 @@ a.chip{display:block;text-align:center;text-decoration:none}
 <div class=lab><span>Hearing</span><b id=mbpm>--<small>bpm</small></b></div>
 <div class=meter ch2><i id=mlvl></i><b><span id=beat></span><span id=mtxt>off</span></b></div>
 <div class=lab style="margin-top:12px"><span>Sensitivity</span><b id=msv>50<small>%</small></b></div><input type=range id=ms min=0 max=100 step=1>
-<div class=hint>Higher picks up softer beats. If the beat light flickers on nothing, lower it.</div>
+<div class=hint>How easily a big hit counts as an accent (a slightly deeper stroke). The beat itself is tracked over several seconds, so it doesn't depend on this.</div>
 </div></div>
 <div class="edge ch"><div class="in ch">
 <div class=lab><span>Presets</span></div>
@@ -191,12 +191,12 @@ a.chip{display:block;text-align:center;text-decoration:none}
 <div class="edge ch"><div class="in ch">
 <div class=lab><span>Depth range</span><b id=mdv>0 to 0<small>in</small></b></div>
 <div id=mruler class="ruler ch2"></div>
-<div class=hint>Quiet passages ride shallow, loud ones ride deep, between the two markers.</div>
+<div class=hint>Each stroke's depth follows how loud that beat was compared with the song so far, between the two markers. It changes a step at a time, at home, so it swells and settles over a phrase.</div>
 </div></div>
 <div class="edge ch"><div class="in ch">
-<div class=lab><span>Pace range</span><b id=mpv>0 to 0<small>%</small></b></div>
+<div class=lab><span>Speed range</span><b id=mpv>0 to 0<small>%</small></b></div>
 <div id=mdual class=dual></div>
-<div class=hint>Every beat kicks the pace to the top of the range and it settles back toward the bottom until the next one. Faster songs, faster ride.</div>
+<div class=hint>Strokes stay on the beat, deepest on the beat. Calm parts of a song keep to the low end of this range and the big parts reach the top. When a beat is too quick for the depth, it strokes every second or fourth beat instead of rushing.</div>
 </div></div>
 <div class="edge ch"><div class="in ch">
 <div class=lab><span>Light</span></div>
@@ -204,7 +204,7 @@ a.chip{display:block;text-align:center;text-decoration:none}
 <div class=hint>Flash pulses your Light color on the beat. Mood shifts the color with loudness, violet when soft, hot pink when loud.</div>
 <div class=lab style="margin-top:12px"><span>When the music stops</span></div>
 <div class=chips><button class="chip ch2 w2" data-q=0>Settle</button><button class="chip ch2 w2" data-q=1>Pause</button></div>
-<div class=hint>Settle eases to the bottom of both ranges. Pause stops where it is until the music returns.</div>
+<div class=hint>Settle comes home and waits. Pause stops where it is until the music returns.</div>
 </div></div>
 </section>
 

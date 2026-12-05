@@ -53,7 +53,7 @@ class MainActivity : AppCompatActivity() {
     private var wantListen = false
     /** What the page sees as window.CloverShell. Every method is called on a WebView thread, so UI work is posted. */
     inner class Bridge {
-        @JavascriptInterface fun version() = "1.6.2"
+        @JavascriptInterface fun version() = "1.7.0"
         /** Opens a link outside the app (Chrome or whatever handles it). Used for app updates: the APK downloads there and Android offers to install it. */
         @JavascriptInterface fun openExternal(u: String) { main.post { openOutside(u) } }
         @JavascriptInterface fun duetUrl(u: String) { main.post { startActivity(Intent(this@MainActivity, DuetActivity::class.java).putExtra("url", u).putExtra("host", host)) } }
