@@ -393,10 +393,14 @@ function sceneGate(){const d=sceneDevice(),M=$('scmsg'),B=$('scbtns'),T=$('scste
   B.innerHTML=`<a class="chip ch2 cta" href="${BURL}/clover-extension.zip" download="cLOVER-extension.zip">Download the cLOVER extension</a>`;
   T.innerHTML='<div>Click Download and unzip the file somewhere you will keep it.</div><div>Open the extensions page (type chrome://extensions, or edge://extensions in Edge), turn on Developer mode and click Load unpacked.</div><div>Pick the unzipped "cLOVER extension" folder. Come back here and Scene opens.</div>'}
  else{M.textContent='Scene works in Chrome or Edge on a computer, with the cLOVER extension. Open this page in one of those to use it.';$('scwhy').textContent='Ride, Light and Music work here as usual.'}}
+// in the cLOVER app (1.8 and later) Scene is the extension's own page, bundled in the app
+try{if(window.CloverShell&&typeof CloverShell.sceneUrl=='function'){const u=CloverShell.sceneUrl();if(u)document.documentElement.dataset.cloverExt=u}}catch(e){}
+function sceneKey(){const f=$('scframe');try{f&&f.contentWindow&&f.contentWindow.postMessage({__cl:1,kind:'boardKey',key:localStorage.cloverKey||''},'*')}catch(e){}}
+window.addEventListener('clover-key',sceneKey);
 function sceneMode(){const x=document.documentElement.dataset.cloverExt;return x?'ext':SHELL()?'app':'none'}
 function sceneShow(){const m=sceneMode();$('scext').style.display=m=='ext'?'':'none';$('scapp').style.display=m=='app'?'':'none';$('scneed').style.display=m=='none'?'':'none';if(m=='none')sceneGate();
  if(m=='app')drawDRuler();
- if(m=='ext'){const f=$('scframe'),u=document.documentElement.dataset.cloverExt+'#'+(new URLSearchParams(location.search).get('scenehash')||'embed');if(f.dataset.src!==u){f.dataset.src=u;f.src=u}}
+ if(m=='ext'){const f=$('scframe'),u=document.documentElement.dataset.cloverExt+'#'+(new URLSearchParams(location.search).get('scenehash')||'embed');if(f.dataset.src!==u){f.dataset.src=u;f.onload=sceneKey;f.src=u}}
  const sel=document.querySelector('nav button.sel');document.body.classList.toggle('wide',!!sel&&sel.dataset.t=='scene'&&m=='ext')}
 window.addEventListener('clover-ext',()=>{const sel=document.querySelector('nav button.sel');if(sel&&sel.dataset.t=='scene')sceneShow()});
 // ---- account menu ----

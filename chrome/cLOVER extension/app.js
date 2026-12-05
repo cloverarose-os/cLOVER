@@ -1,7 +1,7 @@
 // cLOVER Duet, the browse screen. Everything listed here is a free script post on EroScripts that carries a .funscript file.
 // Click one: the script loads, the video plays right here (direct file where the host allows it, the host's own player
 // in a frame otherwise), and cLOVER follows.
-const APP_VERSION = '0.13.0';   // when the files on disk are newer than what Chrome loaded, reload the extension once and come back
+const APP_VERSION = '0.13.1';   // when the files on disk are newer than what Chrome loaded, reload the extension once and come back
 // Inside the board's cLOVER app (Scene tab) this page runs in a frame. Only a page from the local network may host it.
 const EMBED = window.top !== window;
 if (EMBED) { const host = (() => { try { return new URL(location.ancestorOrigins?.[0] || document.referrer || 'x:').hostname; } catch (_) { return ''; } })();

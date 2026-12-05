@@ -44,7 +44,7 @@ What Scene does on a computer:
 * Script 0 is home and 100 is deep. FLIP swaps that for a script that plays upside down.
 * HOLD, warm up, bookmarks, chapters, a queue and shuffle are in the player and its settings.
 
-On Android, the Scene tab inside the cLOVER app currently has the older video reader, which follows the motion bar burned into trainer videos. The script browser and player will come to the app later. Scene isn't available on iPhone.
+In the cLOVER app on Android (1.8 and later), Scene is the same thing: the app carries the extension inside it, so the browser, the player, the heat strip, Auto depth and the depth cap all work the same way and change together. Nothing to install. The first time EroScripts asks, tap Sign in and log in once; the app keeps that sign in. A link that would open a new tab in Chrome opens in your phone's browser instead. Scene isn't available on iPhone.
 
 ## The account menu
 

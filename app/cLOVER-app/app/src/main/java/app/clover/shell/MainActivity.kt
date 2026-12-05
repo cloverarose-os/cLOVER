@@ -45,6 +45,14 @@ class MainActivity : AppCompatActivity() {
     private var pendingMic: PermissionRequest? = null
     private var loaded = false
     private var host: String? = null
+    private lateinit var scene: SceneSupport
+    private var fileCb: android.webkit.ValueCallback<Array<Uri>>? = null
+    private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        fileCb?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data)); fileCb = null
+    }
+    private var signInDone: (() -> Unit)? = null
+    private val signInFlow = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { signInDone?.invoke(); signInDone = null }
+    private var fullView: View? = null; private var fullCb: WebChromeClient.CustomViewCallback? = null
     private val pickVideo = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) startActivity(Intent(this, DuetActivity::class.java).setData(uri).putExtra("host", host).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
@@ -53,7 +61,9 @@ class MainActivity : AppCompatActivity() {
     private var wantListen = false
     /** What the page sees as window.CloverShell. Every method is called on a WebView thread, so UI work is posted. */
     inner class Bridge {
-        @JavascriptInterface fun version() = "1.7.0"
+        @JavascriptInterface fun version() = "1.8.0"
+        /** Scene: the address of the bundled Scene page (the Chrome extension's), or "" when this phone's WebView is too old for it. */
+        @JavascriptInterface fun sceneUrl(): String = if (scene.supported) scene.sceneUrl(host) else ""
         /** Opens a link outside the app (Chrome or whatever handles it). Used for app updates: the APK downloads there and Android offers to install it. */
         @JavascriptInterface fun openExternal(u: String) { main.post { openOutside(u) } }
         @JavascriptInterface fun duetUrl(u: String) { main.post { startActivity(Intent(this@MainActivity, DuetActivity::class.java).putExtra("url", u).putExtra("host", host)) } }
@@ -91,13 +101,16 @@ class MainActivity : AppCompatActivity() {
         with(web.settings) {
             javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
-            userAgentString = "$userAgentString CloverShell/1.1"
+            userAgentString = "$userAgentString CloverShell/1.8"
         }
         web.addJavascriptInterface(Bridge(), "CloverShell")
+        scene = SceneSupport(this, web, { done -> signInDone = done; signInFlow.launch(Intent(this, SignInActivity::class.java)) }, { u -> openOutside(u) })
+        scene.install()
         web.setBackgroundColor(0xFF0C0B10.toInt())
         // a download the page starts (the app update, the extension) is handed to the phone's browser, which can save and install it
         web.setDownloadListener { url, _, _, _, _ -> openOutside(url) }
         web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): android.webkit.WebResourceResponse? = scene.intercept(req)
             override fun onPageFinished(view: WebView, url: String) {
                 loaded = true
                 finder.visibility = View.GONE; web.visibility = View.VISIBLE
@@ -112,6 +125,21 @@ class MainActivity : AppCompatActivity() {
             }
         }
         web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(view: WebView, cb: android.webkit.ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                fileCb?.onReceiveValue(null); fileCb = cb
+                return try { pickFiles.launch(params.createIntent()); true } catch (_: Exception) { fileCb = null; false }
+            }
+            override fun onShowCustomView(view: View, cb: CustomViewCallback) {   // a video going full screen
+                fullView?.let { onHideCustomView() }
+                fullView = view; fullCb = cb
+                (window.decorView as android.widget.FrameLayout).addView(view, android.widget.FrameLayout.LayoutParams(-1, -1))
+                requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
+            }
+            override fun onHideCustomView() {
+                fullView?.let { (window.decorView as android.widget.FrameLayout).removeView(it) }
+                fullView = null; fullCb?.onCustomViewHidden(); fullCb = null
+                requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
             override fun onPermissionRequest(request: PermissionRequest) {
                 val wantsMic = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
                 if (!wantsMic) { request.deny(); return }
@@ -195,5 +223,5 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() { mic.stop(); link?.close(); stopDiscovery(); super.onDestroy() }
 
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { if (web.visibility == View.VISIBLE && web.canGoBack()) web.goBack() else super.onBackPressed() }
+    override fun onBackPressed() { if (fullView != null) { web.webChromeClient?.onHideCustomView(); return }; if (web.visibility == View.VISIBLE && web.canGoBack()) web.goBack() else super.onBackPressed() }
 }

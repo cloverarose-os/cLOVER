@@ -12,6 +12,6 @@ The app is a thin shell around the page the machine serves. It finds the machine
 
 The page inside the app always comes from the machine, so firmware updates reach it without updating the app. When a newer app is published here, Check for updates in the account menu offers it.
 
-Not yet in the app: the script browser and player that Scene has on a computer. The app's Scene tab still has the older reader for trainer videos with a motion bar.
+Scene in the app is the browser extension itself, packed into the APK. If you change the extension, run `cLOVER-app/scene/build_scene_assets.py` before building, so the app gets the same change.
 
 Building it yourself is covered in [cLOVER-app/README.md](cLOVER-app/README.md).

@@ -34,6 +34,8 @@
 // is Max depth (was the other way). Carries extension 0.13.0 (depth gauge is the Max depth control, intensity removed).
 // v0.15.4: an app update from the account menu now hands the APK to the phone's browser (app 1.6.2 has openExternal; older
 // apps get a copy link button instead of a button that did nothing).
+// v0.16.1: the cLOVER app (1.8) shows the same Scene as the browser extension, bundled in the app; the board page frames it
+//   when the app offers it. Extension 0.13.1 (fits narrow screens, no error inside the player).
 // v0.16.0: Music rebuilt. Strokes ride a beat grid (the app sends tempo, beat phase, a song section and accents), one stroke
 // per 1, 2 or 4 beats so the speed stays inside the Speed range, deepest on the beat. Depth comes from the loudness of the
 // last beat against the song so far and changes only at home, a step at a time. Motion goes through the same smooth
@@ -60,7 +62,7 @@
 #include "icons.h"
 #include "logo.h"
 
-#define FW_VERSION "0.16.0"
+#define FW_VERSION "0.16.1"
 // Homing (v0.4): zero = the point where the hall sensor stops seeing the magnet when moving FORWARD
 // (measured 4.5 to 5 mm in front of the rear hard stop). Behind zero the sensor is on.
 // Power up: driver on, find that edge, sit at 0. While running, if the sensor is on when the

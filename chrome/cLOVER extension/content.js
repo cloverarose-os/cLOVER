@@ -11,7 +11,7 @@
   }
   // two places this runs: the top of a known video site (strip + clock), or inside the cLOVER player's frame (clock only)
   const inFrame = window.top !== window;
-  const anc = location.ancestorOrigins || []; const framedByUs = inFrame && anc.length > 0 && String(anc[0]).startsWith('chrome-extension://' + chrome.runtime.id);   // the player's own frame: its parent is the cLOVER page (alone, or inside the board's app)
+  const anc = location.ancestorOrigins || []; const framedByUs = inFrame && anc.length > 0 && String(anc[0]) === new URL(chrome.runtime.getURL('')).origin;   // the player's own frame: its parent is the cLOVER page (alone, or inside the board's app)
   const VIDEO_SITE = /youtube\.com\/(watch|shorts)|youtu\.be\/|hypnotube\.com\/video\/|pornhub\.com\/view_video|rule34video\.com\/video\/|iwara\.tv\/video\/|hanime1\.me\/watch|pmvhaven\.com\/video\/|hmvmania\.com\/video\/|xvideos\.com\/video|spankbang\.com\/.*\/video\/|xhamster\.com\/videos\/|redgifs\.com\/watch\/|motherless\.com\/|eporner\.com\/video|xnxx\.com\/video|youporn\.com\/watch|thisvid\.com\/videos|noodlemagazine|fapello|tnaflix\.com\/|porntrex\.com\/video|hqporner\.com\/hdporn|camwhores\.tv\/videos|gofile\.io\/d\/|mega\.nz\/file|bunkr/;
   if (inFrame && !framedByUs) return;
   if (!inFrame && !VIDEO_SITE.test(location.href)) {   // any other site: only in a tab cLOVER opened for a video
@@ -130,7 +130,7 @@
   $('.cd-x').onclick = () => bar.classList.toggle('cd-min');
 
   function render() {
-    if (!state) return;
+    if (!state || framedByUs) return;   // inside the player there is no strip to draw
     const sc = $('.cd-script'); sc.textContent = state.scriptName ? state.scriptName.replace(/\.funscript$/i, '') : 'no script'; sc.title = state.scriptName || '';
     const f = $('.cd-follow'); f.textContent = state.follow ? 'FOLLOWING' : 'FOLLOW'; f.classList.toggle('on', !!state.follow); f.disabled = !state.scriptName;
     $('.cd-sync').textContent = (state.syncMs > 0 ? '+' : '') + state.syncMs + ' ms';

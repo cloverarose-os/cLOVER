@@ -332,3 +332,6 @@ input[type=checkbox]:checked,input[type=radio]:checked{border-color:var(--rose);
 .gauge:hover .cap i,.gauge.drag .cap i{filter:brightness(1.15)}
 .gaugelabels{margin-top:12px}
 #gdepth{color:var(--rose)}
+/* 0.13.1: the page never grows wider than its window (a phone, or the app's Scene tab) */
+body{grid-template-columns:minmax(0,1fr)}
+header>*,#search,#q{min-width:0}
