@@ -32,6 +32,8 @@
 // v0.15.2: same as 0.15.1; the first update installed from GitHub by the page itself (end to end check).
 // v0.15.3: script direction checked on the machine: script 0 is home and 100 is deep, so TCode L0 0 is now home and 9999
 // is Max depth (was the other way). Carries extension 0.13.0 (depth gauge is the Max depth control, intensity removed).
+// v0.15.4: an app update from the account menu now hands the APK to the phone's browser (app 1.6.2 has openExternal; older
+// apps get a copy link button instead of a button that did nothing).
 // Build with: --build-property "compiler.cpp.extra_flags=-DWEBSOCKETS_SERVER_CLIENT_MAX=12" (12 live pages instead of 5).
 // ESP32-S3 DevKitC. STEP 39, DIR 40, EN 41 straight to the DM542TE (no level shifter). HOME 7 (hall sensor, LOW = magnet).
 // Motion: 30T GT2 pulley = 60 mm per turn, driver at 1600 pulses/rev -> 26.667 steps/mm.
@@ -54,7 +56,7 @@
 #include "icons.h"
 #include "logo.h"
 
-#define FW_VERSION "0.15.3"
+#define FW_VERSION "0.15.4"
 // Homing (v0.4): zero = the point where the hall sensor stops seeing the magnet when moving FORWARD
 // (measured 4.5 to 5 mm in front of the rear hard stop). Behind zero the sensor is on.
 // Power up: driver on, find that edge, sit at 0. While running, if the sensor is on when the

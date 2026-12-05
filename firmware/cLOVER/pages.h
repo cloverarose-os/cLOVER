@@ -445,7 +445,11 @@ function updShow(L){const B=$('updbox');if(!L.length){B.style.display='none';B.i
  B.innerHTML=L.map(u=>`<div style="margin-bottom:10px"><b>${u.name} ${u.v} is available</b><div class=hint>You have ${u.have}.</div><div class=row><button class="chip ch2 cta" data-upd=${u.k} style="flex:none;padding:12px 18px">${u.k=='fw'?'Install on cLOVER':'Download'}</button></div></div>`).join('')+'<div class=hint id=updst></div><div id=upbar2 style="height:6px;background:#2a2030;display:none"><i style="display:block;height:100%;width:0;background:linear-gradient(90deg,#c2187f,#ff4fa3);transition:width .2s"></i></div>';
  B.querySelectorAll('[data-upd]').forEach(b=>b.onclick=()=>updRun(L.find(u=>u.k==b.dataset.upd)))}
 function updRun(u){const T=$('updst');
- if(u.k=='app'){location.href=UPD_BASE+u.file;return}
+ if(u.k=='app'){const url=UPD_BASE+u.file;
+  if(window.CloverShell&&typeof CloverShell.openExternal=='function'){CloverShell.openExternal(url);T.textContent='Your browser is downloading the new app. Open the download when it finishes and tap Update; your settings stay.';return}
+  if(window.CloverShell){T.innerHTML='This copy of the app can\'t start the download by itself (newer ones can). Copy the link, paste it into Chrome, then open the download and tap Update. Your settings stay.<div class=row style="margin-top:8px"><button class="chip ch2 cta" id=updcopy style="flex:none;padding:12px 18px">Copy link</button></div><div class=hint style="word-break:break-all;margin-top:6px">'+url+'</div>';
+   $('updcopy').onclick=()=>{const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();$('updcopy').textContent=ok?'Copied':'Copy failed: hold the link below to copy it'};return}
+  location.href=url;return}
  if(u.k=='ext'){T.textContent='Downloading the installer...';fetch(UPD_BASE+u.file,{cache:'no-store'}).then(r=>r.blob()).then(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='install-cLOVER-extension.cmd';document.body.appendChild(a);a.click();a.remove();T.textContent='Open the downloaded file. It updates the extension in place; the page picks it up by itself.'}).catch(()=>{T.textContent="Couldn't download it. Try again in a moment."});return}
  if(S&&(S.run||(S.tk&&S.tk[0])||S.hg)){T.textContent='Stop cLOVER first, then try again.';return}
  if(!confirm('Install firmware '+u.v+' on cLOVER? It restarts when done and homes itself. Keep it plugged in.'))return;

@@ -19,6 +19,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.JavascriptInterface
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Button
 import android.widget.EditText
@@ -52,7 +53,9 @@ class MainActivity : AppCompatActivity() {
     private var wantListen = false
     /** What the page sees as window.CloverShell. Every method is called on a WebView thread, so UI work is posted. */
     inner class Bridge {
-        @JavascriptInterface fun version() = "1.6.1"
+        @JavascriptInterface fun version() = "1.6.2"
+        /** Opens a link outside the app (Chrome or whatever handles it). Used for app updates: the APK downloads there and Android offers to install it. */
+        @JavascriptInterface fun openExternal(u: String) { main.post { openOutside(u) } }
         @JavascriptInterface fun duetUrl(u: String) { main.post { startActivity(Intent(this@MainActivity, DuetActivity::class.java).putExtra("url", u).putExtra("host", host)) } }
         @JavascriptInterface fun duetFile() { main.post { try { pickVideo.launch(arrayOf("video/*")) } catch (_: Exception) {} } }
         /** Phone microphone music: the app records and streams mfeed to the board itself. Returns at once; the page reads the result from the board's state. */
@@ -92,6 +95,8 @@ class MainActivity : AppCompatActivity() {
         }
         web.addJavascriptInterface(Bridge(), "CloverShell")
         web.setBackgroundColor(0xFF0C0B10.toInt())
+        // a download the page starts (the app update, the extension) is handed to the phone's browser, which can save and install it
+        web.setDownloadListener { url, _, _, _, _ -> openOutside(url) }
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 loaded = true
@@ -118,6 +123,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun openOutside(u: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        catch (_: Exception) { web.evaluateJavascript("window.cloverToast&&cloverToast('No app on this phone can open that link')", null) }
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
