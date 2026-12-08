@@ -1,8 +1,8 @@
 {
   "format": 1,
   "firmware": {
-    "version": "0.16.2",
-    "file": "firmware/cLOVER_v0.16.2.bin"
+    "version": "0.16.3",
+    "file": "firmware/cLOVER_v0.16.3.bin"
   },
   "extension": {
     "version": "0.13.2",

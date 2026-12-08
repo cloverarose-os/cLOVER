@@ -56,7 +56,7 @@ The machine homes after every update. Clear it first.
 
 ## How homing works
 
-Zero is the edge where the hall sensor turns off, found moving forward at 3 mm/s and debounced over 8 steps. Using the same edge every time keeps the sensor's hysteresis out of the reading. On boot the firmware walks back until the sensor turns on, checks that it holds, then creeps forward to the edge. Travel is limited to 223.5 mm from there.
+Zero is the edge where the hall sensor turns off, found moving forward at 3 mm/s and debounced over 8 steps. Using the same edge every time keeps the sensor's hysteresis out of the reading. On boot the firmware waits 1.5 seconds for the driver to wake. If the sensor is already on (the carriage is fully retracted), it first walks forward until the sensor clears. Then it walks back until the sensor turns on, checks that it holds, and creeps forward to the edge. Travel is limited to 223.5 mm from there.
 
 While running, the sensor must be off once the count is past 1.5 mm. If it reads on, the belt has slipped backward, and the count is pulled back 0.5 mm per move until the two agree. Each time the carriage comes to rest at home the firmware also looks for the sensor edge just behind zero. If it isn't within 2 mm, the count has drifted, and the machine homes again. `slip_fixes`, `edge_mm` and `drift_events` in `/api/state` show how often that happens.
 

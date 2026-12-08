@@ -34,6 +34,8 @@
 // is Max depth (was the other way). Carries extension 0.13.0 (depth gauge is the Max depth control, intensity removed).
 // v0.15.4: an app update from the account menu now hands the APK to the phone's browser (app 1.6.2 has openExternal; older
 // apps get a copy link button instead of a button that did nothing).
+// v0.16.3: power on homing from the fully retracted end works the first time (waits for the driver to wake, walks out of
+//   the sensor zone up to 15 mm and tries once more after a pause).
 // v0.16.2: in the app, Scene keeps the logo like the other tabs (the account button sits beside it and scrolls with the
 //   page) and its frame fits above the tabs. Extension 0.13.2 (EroScripts sign in, phone layout while playing).
 // v0.16.1: the cLOVER app (1.8) shows the same Scene as the browser extension, bundled in the app; the board page frames it
@@ -64,7 +66,7 @@
 #include "icons.h"
 #include "logo.h"
 
-#define FW_VERSION "0.16.2"
+#define FW_VERSION "0.16.3"
 // Homing (v0.4): zero = the point where the hall sensor stops seeing the magnet when moving FORWARD
 // (measured 4.5 to 5 mm in front of the rear hard stop). Behind zero the sensor is on.
 // Power up: driver on, find that edge, sit at 0. While running, if the sensor is on when the
@@ -73,6 +75,11 @@
 const float HOME_CHECK_MM = 1.5f;                   // sensor must be off once we are this far past zero
 const float SLIP_NUDGE_MM = 0.5f;                   // correction per move
 const float HOME_SEEK_MMS = 20.0f, HOME_CREEP_MMS = 3.0f;
+// The driver ignores step pulses for a moment after power and after enable. At power on the board used to start homing
+// about 0.3 s in; from the fully retracted end that lost the short walk out of the sensor zone, so the first homing failed.
+const uint32_t DRIVER_WAKE_MS = 600, POWERUP_SETTLE_MS = 1500;
+const float HOME_LEAVE_MM = 15.0f;                  // the sensor zone is about 5 mm deep; walk out of it at most this far
+volatile uint32_t enabledAtMs = 0;
 const int HALL_DEBOUNCE_STEPS = 8;                  // a reading counts when it holds this many steps (0.3 mm)
 const int MIC_SCK = 4, MIC_WS = 5, MIC_SD = 6;      // INMP441, L/R tied to GND = left slot
 const int PIN_STEP = 39, PIN_DIR = 40, PIN_EN = 41, PIN_HOME = 7;
@@ -420,6 +427,7 @@ float posMm() { return posSteps / STEPS_PER_MM; }
 
 void setEnable(bool on) {
   if (!on) { stopReq = true; testMode = false; zeroed = false; homed = false; }   // a free motor can be pushed: zero is lost
+  if (on && !enabled) enabledAtMs = millis();
   enabled = on;
   digitalWrite(PIN_EN, on ? EN_ACTIVE : EN_IDLE);
   lastMotionMs = millis();
@@ -461,8 +469,14 @@ bool runHoming() {
   homing = true; homeFailed = false; homed = false; zeroed = false; stopReq = false;
   led(0, 0, 60);
   const char* fail = nullptr;
+  // give the driver (and at power on, the supply) time to wake before the first step
+  while ((millis() < POWERUP_SETTLE_MS || millis() - enabledAtMs < DRIVER_WAKE_MS) && enabled && !stopReq) delay(10);
   if (hallSteady()) {
-    if (!seekHall(+1, false, 8.0f, HOME_SEEK_MMS)) fail = "homing failed: sensor stays on (unplugged, or magnet too far forward)";
+    // starting in the sensor zone (fully retracted): extend until it clears, then the steps below come back to the edge.
+    // One more try after a pause, in case the driver was still waking.
+    bool out = seekHall(+1, false, HOME_LEAVE_MM, HOME_SEEK_MMS);
+    if (!out && enabled && !stopReq) { delay(800); out = seekHall(+1, false, HOME_LEAVE_MM, HOME_SEEK_MMS); }
+    if (!out) fail = "homing failed: sensor stays on (unplugged, or magnet too far forward)";
   } else {
     if (!seekHall(-1, true, TRAVEL_MM + 6.0f, HOME_SEEK_MMS)) fail = "homing failed: no magnet found (check sensor and magnet)";
   }
